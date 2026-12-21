@@ -1,0 +1,84 @@
+{
+  "_type": "playlist",
+  "id": "UCuAXFkgsw1L7xaCfnd5JJOw",
+  "title": "Rick Astley",
+  "webpage_url": "https://www.youtube.com/@RickAstleyYT",
+  "playlist_count": 3,
+  "entries": [
+    {
+      "_type": "video",
+      "id": "dQw4w9WgXcQ",
+      "title": "Never Gonna Give You Up",
+      "description": "Official music video",
+      "duration": 213,
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "uploader": "Rick Astley",
+      "upload_date": "20091025",
+      "view_count": 1400000000,
+      "webpage_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "formats": [
+        {
+          "format_id": "22",
+          "ext": "mp4",
+          "resolution": "720p",
+          "height": 720,
+          "filesize": 56623104,
+          "vcodec": "avc1.64001F",
+          "acodec": "mp4a.40.2"
+        }
+      ],
+      "subtitles": {},
+      "automatic_captions": {}
+    },
+    {
+      "_type": "video",
+      "id": "abc123",
+      "title": "Together Forever",
+      "description": "Another classic",
+      "duration": 185,
+      "thumbnail": "https://i.ytimg.com/vi/abc123/hqdefault.jpg",
+      "uploader": "Rick Astley",
+      "upload_date": "20091101",
+      "view_count": 50000000,
+      "webpage_url": "https://www.youtube.com/watch?v=abc123",
+      "formats": [
+        {
+          "format_id": "22",
+          "ext": "mp4",
+          "resolution": "720p",
+          "height": 720,
+          "filesize": 30408704,
+          "vcodec": "avc1.64001F",
+          "acodec": "mp4a.40.2"
+        }
+      ],
+      "subtitles": {},
+      "automatic_captions": {}
+    },
+    {
+      "_type": "video",
+      "id": "xyz789",
+      "title": "She Wants to Dance with Me",
+      "description": "Third track",
+      "duration": 230,
+      "thumbnail": "https://i.ytimg.com/vi/xyz789/hqdefault.jpg",
+      "uploader": "Rick Astley",
+      "upload_date": "20091201",
+      "view_count": 20000000,
+      "webpage_url": "https://www.youtube.com/watch?v=xyz789",
+      "formats": [
+        {
+          "format_id": "22",
+          "ext": "mp4",
+          "resolution": "720p",
+          "height": 720,
+          "filesize": 37748736,
+          "vcodec": "avc1.64001F",
+          "acodec": "mp4a.40.2"
+        }
+      ],
+      "subtitles": {},
+      "automatic_captions": {}
+    }
+  ]
+}

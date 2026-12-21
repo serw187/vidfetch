@@ -1,0 +1,66 @@
+{
+  "_type": "video",
+  "id": "dQw4w9WgXcQ",
+  "title": "Rick Astley - Never Gonna Give You Up (Official Music Video)",
+  "description": "The official video for Never Gonna Give You Up by Rick Astley.",
+  "duration": 213,
+  "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg",
+  "uploader": "Rick Astley",
+  "upload_date": "20091025",
+  "view_count": 1400000000,
+  "webpage_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "formats": [
+    {
+      "format_id": "137",
+      "ext": "mp4",
+      "resolution": "1080p",
+      "height": 1080,
+      "filesize": 104857600,
+      "vcodec": "avc1.640028",
+      "acodec": "none"
+    },
+    {
+      "format_id": "248",
+      "ext": "webm",
+      "resolution": "1080p",
+      "height": 1080,
+      "filesize": 89478485,
+      "vcodec": "vp9",
+      "acodec": "none"
+    },
+    {
+      "format_id": "136",
+      "ext": "mp4",
+      "resolution": "720p",
+      "height": 720,
+      "filesize": 52428800,
+      "vcodec": "avc1.4d401f",
+      "acodec": "none"
+    },
+    {
+      "format_id": "140",
+      "ext": "m4a",
+      "resolution": "audio only",
+      "height": 0,
+      "filesize": 3670016,
+      "vcodec": "none",
+      "acodec": "mp4a.40.2"
+    },
+    {
+      "format_id": "22",
+      "ext": "mp4",
+      "resolution": "720p",
+      "height": 720,
+      "filesize": 56623104,
+      "vcodec": "avc1.64001F",
+      "acodec": "mp4a.40.2"
+    }
+  ],
+  "subtitles": {
+    "en": [{"ext": "vtt", "url": "https://example.com/en.vtt", "name": "English"}],
+    "fr": [{"ext": "vtt", "url": "https://example.com/fr.vtt", "name": "French"}]
+  },
+  "automatic_captions": {
+    "de": [{"ext": "vtt", "url": "https://example.com/de.vtt", "name": "German"}]
+  }
+}

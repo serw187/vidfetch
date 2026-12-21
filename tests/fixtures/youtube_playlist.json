@@ -1,0 +1,59 @@
+{
+  "_type": "playlist",
+  "id": "PLbpi6ZahtOH6Ar_3GPy3worklfAV3WT7u",
+  "title": "Test Playlist",
+  "webpage_url": "https://www.youtube.com/playlist?list=PLbpi6ZahtOH6Ar_3GPy3worklfAV3WT7u",
+  "playlist_count": 2,
+  "entries": [
+    {
+      "_type": "video",
+      "id": "video1",
+      "title": "Playlist Video 1",
+      "description": "First video in playlist",
+      "duration": 120,
+      "thumbnail": "https://i.ytimg.com/vi/video1/hqdefault.jpg",
+      "uploader": "Test Channel",
+      "upload_date": "20240101",
+      "view_count": 10000,
+      "webpage_url": "https://www.youtube.com/watch?v=video1",
+      "formats": [
+        {
+          "format_id": "22",
+          "ext": "mp4",
+          "resolution": "720p",
+          "height": 720,
+          "filesize": 20971520,
+          "vcodec": "avc1.64001F",
+          "acodec": "mp4a.40.2"
+        }
+      ],
+      "subtitles": {},
+      "automatic_captions": {}
+    },
+    {
+      "_type": "video",
+      "id": "video2",
+      "title": "Playlist Video 2",
+      "description": "Second video in playlist",
+      "duration": 240,
+      "thumbnail": "https://i.ytimg.com/vi/video2/hqdefault.jpg",
+      "uploader": "Test Channel",
+      "upload_date": "20240115",
+      "view_count": 5000,
+      "webpage_url": "https://www.youtube.com/watch?v=video2",
+      "formats": [
+        {
+          "format_id": "22",
+          "ext": "mp4",
+          "resolution": "720p",
+          "height": 720,
+          "filesize": 41943040,
+          "vcodec": "avc1.64001F",
+          "acodec": "mp4a.40.2"
+        }
+      ],
+      "subtitles": {},
+      "automatic_captions": {}
+    }
+  ]
+}
