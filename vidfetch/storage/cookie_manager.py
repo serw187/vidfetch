@@ -5,12 +5,12 @@ Cookies are NEVER written to logs at any level.
 The decrypted cookie file lives only in a tempdir and must be deleted
 by the caller as soon as yt-dlp has finished using it.
 """
+
 from __future__ import annotations
 
 import logging
 import tempfile
 from pathlib import Path
-from typing import Optional
 
 import keyring
 from cryptography.fernet import Fernet, InvalidToken
@@ -42,7 +42,7 @@ class CookieManager:
             cookie_path.parent.rmdir()
     """
 
-    def __init__(self, storage_path: Optional[Path] = None) -> None:
+    def __init__(self, storage_path: Path | None = None) -> None:
         """Initialise the manager.
 
         Args:
@@ -50,7 +50,7 @@ class CookieManager:
                 Defaults to a platform-appropriate config directory.
         """
         self._storage_path = storage_path or self._default_storage_path()
-        self._fernet: Optional[Fernet] = None
+        self._fernet: Fernet | None = None
 
     # ------------------------------------------------------------------
     # Public API

@@ -18,11 +18,13 @@ dependencies = [
     "cryptography>=42.0.0,<43.0",
     "keyring>=25.0.0,<26.0",
     "tomli-w>=1.0.0,<2.0",
+    "yt-dlp>=2025.1.1",
 ]
 
 [project.optional-dependencies]
 gui = [
     "PySide6>=6.7.0,<7.0",
+    "qasync>=0.27",
 ]
 
 dev = [
@@ -67,11 +69,12 @@ ignore = [
     "S101",     # use of assert (allowed in tests)
     "S603",     # subprocess without shell — we explicitly avoid shell=True
     "ANN401",   # Any in return type — needed for Qt overrides
+    "UP042",    # keep (str, Enum): StrEnum would change str() of persisted values
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "ANN"]
-"vidfetch/ui/**" = ["TCH001", "TCH002", "TCH003"]  # Qt imports can't be TYPE_CHECKING-only
+"tests/**" = ["S101", "S108", "ANN"]
+"vidfetch/ui/**" = ["TC001", "TC002", "TC003", "N802"]  # Qt overrides are camelCase  # Qt imports can't be TYPE_CHECKING-only
 
 [tool.ruff.lint.isort]
 known-first-party = ["vidfetch"]
@@ -98,7 +101,7 @@ module = ["aiosqlite", "keyring", "cryptography.*", "tomli"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = ["PySide6.*"]
+module = ["PySide6.*", "qasync"]
 ignore_missing_imports = true
 
 # ---------------------------------------------------------------------------

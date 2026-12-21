@@ -8,6 +8,7 @@ Usage::
     label = tr("search.placeholder")
     msg = tr("queue.jobs_count", count=3)
 """
+
 from __future__ import annotations
 
 import json

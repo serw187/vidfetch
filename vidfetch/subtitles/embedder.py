@@ -1,14 +1,19 @@
 # vidfetch/subtitles/embedder.py
 """Embed subtitle tracks into MKV containers or write sidecar files."""
+
 from __future__ import annotations
 
 import asyncio
 import logging
 from asyncio.subprocess import PIPE
-from pathlib import Path
+from typing import TYPE_CHECKING
 
-from vidfetch.core.entities import SubtitleTrack
 from vidfetch.core.exceptions import SubtitleError
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from vidfetch.core.entities import SubtitleTrack
 
 logger = logging.getLogger(__name__)
 

@@ -1,5 +1,6 @@
 # vidfetch/ui/views/queue_view.py
 """Download queue view with per-job progress widgets."""
+
 from __future__ import annotations
 
 import logging
@@ -34,7 +35,7 @@ class QueueView(QWidget):
         view_model: QueueViewModel instance.
     """
 
-    def __init__(self, view_model: "QueueViewModel") -> None:
+    def __init__(self, view_model: QueueViewModel) -> None:
         super().__init__()
         self._vm = view_model
         self._job_widgets: dict[str, _JobWidget] = {}
@@ -170,7 +171,7 @@ class _JobWidget(QWidget):
         vm: Queue ViewModel for action callbacks.
     """
 
-    def __init__(self, job: DownloadJob, vm: "QueueViewModel") -> None:
+    def __init__(self, job: DownloadJob, vm: QueueViewModel) -> None:
         super().__init__()
         self._vm = vm
         self.job_id = job.job_id
@@ -247,22 +248,20 @@ class _JobWidget(QWidget):
             self._eta_label.setText("")
 
         is_done = job.status in (
-            DownloadStatus.DONE, DownloadStatus.FAILED, DownloadStatus.CANCELLED
+            DownloadStatus.DONE,
+            DownloadStatus.FAILED,
+            DownloadStatus.CANCELLED,
         )
         is_running = job.status == DownloadStatus.RUNNING
         is_paused = job.status == DownloadStatus.PAUSED
 
-        self._pause_btn.setText(
-            tr("queue.job_resume") if is_paused else tr("queue.job_pause")
-        )
+        self._pause_btn.setText(tr("queue.job_resume") if is_paused else tr("queue.job_pause"))
         self._pause_btn.setEnabled(is_running or is_paused)
         self._cancel_btn.setEnabled(not is_done)
         self._open_btn.setVisible(job.status == DownloadStatus.DONE)
 
     def _open_folder(self) -> None:
         import subprocess
-
-        from vidfetch.core.entities import DownloadJob
 
         # Get job from queue — just open the output_dir
         try:
@@ -273,9 +272,9 @@ class _JobWidget(QWidget):
                 import sys
 
                 if sys.platform == "win32":
-                    subprocess.Popen(["explorer", folder])  # noqa: S603
+                    subprocess.Popen(["explorer", folder])  # noqa: S603, S607 (OS file opener, resolved from PATH)
                 else:
-                    subprocess.Popen(["xdg-open", folder])  # noqa: S603
+                    subprocess.Popen(["xdg-open", folder])  # noqa: S603, S607 (OS file opener, resolved from PATH)
         except Exception as exc:  # noqa: BLE001
             logger.warning("Could not open folder: %s", exc)
 

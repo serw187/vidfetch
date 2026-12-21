@@ -1063,6 +1063,15 @@ wheels = [
 ]
 
 [[package]]
+name = "qasync"
+version = "0.29.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/09/3b/c769ac0cee6efffe7cf0cb330b36ea33d02f8d675a800dc4f14e03813703/qasync-0.29.1.tar.gz", hash = "sha256:533a0fb45f9999cdc6722dd61cbf8f965f4268df1f8e20d9104bb02cf8e0ac45", size = 15519, upload-time = "2026-12-17T18:52:51.654Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f2/b7/79a35eea08e5d2a8e7c2938b02bd883b5d85c26cbd1b376d45a8c051e4a7/qasync-0.29.1-py3-none-any.whl", hash = "sha256:8818aa6a79897bad3ec3f841cbd144f633648464ae965809f33b1841362d5cfc", size = 17658, upload-time = "2026-12-17T18:52:50.766Z" },
+]
+
+[[package]]
 name = "ruff"
 version = "0.15.8"
 source = { registry = "https://pypi.org/simple" }
@@ -1194,6 +1203,7 @@ dependencies = [
     { name = "cryptography" },
     { name = "keyring" },
     { name = "tomli-w" },
+    { name = "yt-dlp" },
 ]
 
 [package.optional-dependencies]
@@ -1206,6 +1216,7 @@ dev = [
 ]
 gui = [
     { name = "pyside6" },
+    { name = "qasync" },
 ]
 
 [package.metadata]
@@ -1219,8 +1230,10 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.2.0" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.23.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0.0" },
+    { name = "qasync", marker = "extra == 'gui'", specifier = ">=0.27" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.4.0" },
     { name = "tomli-w", specifier = ">=1.0.0,<2.0" },
+    { name = "yt-dlp", specifier = ">=2025.1.1" },
 ]
 provides-extras = ["gui", "dev"]
 
@@ -1344,6 +1357,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/e1/19/3774d162f6732d1cfb0b47b4140a942a35ca82bb19b6db1f80e9e7bdc8f8/yarl-1.23.0-cp314-cp314t-win_amd64.whl", hash = "sha256:4503053d296bc6e4cbd1fad61cf3b6e33b939886c4f249ba7c78b602214fabe2", size = 97610, upload-time = "2026-03-01T22:07:45.773Z" },
     { url = "https://files.pythonhosted.org/packages/51/47/3fa2286c3cb162c71cdb34c4224d5745a1ceceb391b2bd9b19b668a8d724/yarl-1.23.0-cp314-cp314t-win_arm64.whl", hash = "sha256:44bb7bef4ea409384e3f8bc36c063d77ea1b8d4a5b2706956c0d6695f07dcc25", size = 86041, upload-time = "2026-03-01T22:07:49.026Z" },
     { url = "https://files.pythonhosted.org/packages/69/68/c8739671f5699c7dc470580a4f821ef37c32c4cb0b047ce223a7f115757f/yarl-1.23.0-py3-none-any.whl", hash = "sha256:a2df6afe50dea8ae15fa34c9f824a3ee958d785fd5d089063d960bae1daa0a3f", size = 48288, upload-time = "2026-03-01T22:07:51.388Z" },
+]
+
+[[package]]
+name = "yt-dlp"
+version = "2026.12.12"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/70/4b/123639aafe53ea7809ab37f48ffbaaa455335aa519f48d1bc255119a684b/yt_dlp-2026.12.12.tar.gz", hash = "sha256:972667be758bdcecc53a45bd8cadd16b90f36acc8d8e3678bda3edbb7fe44b0a", size = 3070558, upload-time = "2026-12-13T00:16:44.976Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c8/b0/648ddb4e9c0a03af66f85e363f8034def1ca281c48e73118238e00676299/yt_dlp-2026.12.12-py3-none-any.whl", hash = "sha256:76b13e5485f34841bf10807be1103bb9d8e0551c0aef9aedbfd0e8eb69d9d974", size = 3201786, upload-time = "2026-12-13T00:16:42.807Z" },
 ]
 
 [[package]]

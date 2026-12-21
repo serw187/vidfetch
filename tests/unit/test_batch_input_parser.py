@@ -1,12 +1,16 @@
 # tests/unit/test_batch_input_parser.py
 """Tests for BatchInputParser — multi-URL, .txt, dedup, type detection."""
+
 from __future__ import annotations
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
-from vidfetch.services.batch_input_parser import BatchInputParser, InputType, ParsedInput
+from vidfetch.services.batch_input_parser import BatchInputParser, InputType
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 @pytest.fixture
@@ -17,6 +21,7 @@ def parser() -> BatchInputParser:
 # ---------------------------------------------------------------------------
 # parse_text — basic classification
 # ---------------------------------------------------------------------------
+
 
 class TestParseText:
     def test_single_youtube_video(self, parser: BatchInputParser) -> None:
@@ -78,6 +83,7 @@ class TestParseText:
 # Deduplication
 # ---------------------------------------------------------------------------
 
+
 class TestDeduplication:
     def test_exact_duplicates_removed(self, parser: BatchInputParser) -> None:
         text = (
@@ -89,18 +95,12 @@ class TestDeduplication:
         assert len(results) == 1
 
     def test_case_insensitive_dedup(self, parser: BatchInputParser) -> None:
-        text = (
-            "https://YouTube.com/watch?v=abc\n"
-            "https://youtube.com/watch?v=abc"
-        )
+        text = "https://YouTube.com/watch?v=abc\nhttps://youtube.com/watch?v=abc"
         results = parser.parse_text(text)
         assert len(results) == 1
 
     def test_different_urls_not_deduped(self, parser: BatchInputParser) -> None:
-        text = (
-            "https://youtube.com/watch?v=abc\n"
-            "https://youtube.com/watch?v=def"
-        )
+        text = "https://youtube.com/watch?v=abc\nhttps://youtube.com/watch?v=def"
         results = parser.parse_text(text)
         assert len(results) == 2
 
@@ -108,6 +108,7 @@ class TestDeduplication:
 # ---------------------------------------------------------------------------
 # parse_file
 # ---------------------------------------------------------------------------
+
 
 class TestParseFile:
     def test_reads_txt_file(self, parser: BatchInputParser, tmp_path: Path) -> None:
@@ -142,6 +143,7 @@ class TestParseFile:
 # ---------------------------------------------------------------------------
 # ParsedInput attributes
 # ---------------------------------------------------------------------------
+
 
 class TestParsedInputAttributes:
     def test_raw_is_preserved(self, parser: BatchInputParser) -> None:

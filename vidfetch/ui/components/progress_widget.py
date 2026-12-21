@@ -1,10 +1,9 @@
 # vidfetch/ui/components/progress_widget.py
 """ProgressWidget: custom progress bar with status-aware colour."""
+
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QPainter, QPen
-from PySide6.QtWidgets import QProgressBar, QWidget
+from PySide6.QtWidgets import QProgressBar
 
 from vidfetch.core.entities import DownloadStatus
 from vidfetch.ui.theme import current_palette

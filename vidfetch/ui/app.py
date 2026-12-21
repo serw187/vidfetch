@@ -1,5 +1,6 @@
 # vidfetch/ui/app.py
 """Application bootstrap: QApplication setup, DI wiring, global error handling."""
+
 from __future__ import annotations
 
 import asyncio
@@ -9,14 +10,21 @@ import shutil
 import sys
 import traceback
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import qasync
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from vidfetch.config.settings import Settings
 from vidfetch.ui.i18n import load_translations, tr
 from vidfetch.ui.theme import apply_theme
+
+if TYPE_CHECKING:
+    from vidfetch.queue.download_queue import DownloadQueue
+    from vidfetch.services.download_service import DownloadService
+    from vidfetch.services.playlist_resolver import PlaylistResolver
+    from vidfetch.services.profile_manager import ProfileManager
+    from vidfetch.services.search_service import SearchService
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +36,7 @@ _APP_VERSION = "0.1.0"
 def _config_dir() -> Path:
     """Return (and create) the vidfetch config directory."""
     import os
+
     if sys.platform == "win32":
         base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
     else:
@@ -52,10 +61,12 @@ def _configure_logging(debug: bool = False) -> None:
         log_file, maxBytes=2 * 1024 * 1024, backupCount=5, encoding="utf-8"
     )
     fh.setLevel(logging.DEBUG)
-    fh.setFormatter(logging.Formatter(
-        "%(asctime)s %(levelname)-8s %(name)s — %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S",
-    ))
+    fh.setFormatter(
+        logging.Formatter(
+            "%(asctime)s %(levelname)-8s %(name)s — %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
+        )
+    )
     root.addHandler(fh)
 
 
@@ -70,7 +81,9 @@ def _check_binaries(settings: Settings) -> list[str]:
     return missing
 
 
-def _build_dependency_graph(settings: Settings) -> tuple[object, object, object, object, object]:
+def _build_dependency_graph(
+    settings: Settings,
+) -> tuple[SearchService, DownloadService, PlaylistResolver, DownloadQueue, ProfileManager]:
     from vidfetch.downloader.format_selector import FormatSelector
     from vidfetch.downloader.post_processor import PostProcessor
     from vidfetch.downloader.ytdlp_wrapper import YtDlpWrapper
@@ -86,7 +99,7 @@ def _build_dependency_graph(settings: Settings) -> tuple[object, object, object,
     from vidfetch.subtitles.embedder import SubtitleEmbedder
     from vidfetch.subtitles.fetcher import SubtitleFetcher
 
-    ytdlp_bin = Path(settings.ytdlp_binary_path or "yt-dlp")
+    ytdlp_bin = settings.ytdlp_binary_path or "yt-dlp"
     ffmpeg_bin = settings.ffmpeg_binary_path or "ffmpeg"
 
     wrapper = YtDlpWrapper(ytdlp_bin)
@@ -141,7 +154,7 @@ def _install_exception_hooks(app: QApplication) -> None:
         if issubclass(exc_type, KeyboardInterrupt):
             sys.__excepthook__(exc_type, exc_value, exc_tb)  # type: ignore[arg-type]
             return
-        tb_str = "".join(traceback.format_exception(exc_type, exc_value, exc_tb))  # type: ignore[arg-type]
+        tb_str = "".join(traceback.format_exception(exc_value))
         logger.critical("Unhandled exception:\n%s", tb_str)
         # Ne pas afficher de dialog depuis l'excepthook — peut boucler
         logger.critical("Exception: %s", exc_value)
@@ -154,9 +167,8 @@ def _install_exception_hooks(app: QApplication) -> None:
 def run_app() -> None:
     """Bootstrap and run the VidFetch GUI. Called by __main__.py."""
 
-    app = QApplication.instance()
-    if app is None:
-        app = QApplication(sys.argv)
+    existing = QApplication.instance()
+    app = cast("QApplication", existing) if existing is not None else QApplication(sys.argv)
 
     app.setApplicationName(_APP_NAME)
     app.setOrganizationName(_ORG_NAME)
@@ -181,8 +193,9 @@ def run_app() -> None:
             tr("error.missing_binaries_message").format(names=names),
         )
 
-    (search_svc, download_svc,
-     playlist_resolver, queue, profile_mgr) = _build_dependency_graph(settings)
+    (search_svc, download_svc, playlist_resolver, queue, profile_mgr) = _build_dependency_graph(
+        settings
+    )
 
     from vidfetch.ui.viewmodels.queue_viewmodel import QueueViewModel
     from vidfetch.ui.viewmodels.search_viewmodel import SearchViewModel
@@ -194,10 +207,10 @@ def run_app() -> None:
         search_service=search_svc,
         queue=queue,
         profile_manager=profile_mgr,
-    )  # type: ignore[arg-type]
-    queue_vm = QueueViewModel(queue=queue, download_service=download_svc)  # type: ignore[arg-type]
+    )
+    queue_vm = QueueViewModel(queue=queue, download_service=download_svc)
     url_vm = UrlInputViewModel(
-        playlist_resolver=playlist_resolver,  # type: ignore[arg-type]
+        playlist_resolver=playlist_resolver,
         queue=queue,
         profile_manager=profile_mgr,
     )

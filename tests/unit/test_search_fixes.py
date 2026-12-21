@@ -6,12 +6,11 @@ Covers:
   2. Active profile delegated to ViewModel (MVVM compliance).
   3. Translation keys present in en.json and fr.json.
 """
+
 from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
-from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -19,11 +18,11 @@ import pytest
 # Paths
 # ---------------------------------------------------------------------------
 
-_HERE = Path(__file__).resolve().parent.parent
-_EN_JSON = _HERE / "en.json"
-_FR_JSON = _HERE / "fr.json"
-_SEARCH_VIEW_PY = _HERE / "search_view.py"
-_SEARCH_VM_PY = _HERE / "search_viewmodel.py"
+_PKG = Path(__file__).resolve().parents[2] / "vidfetch"
+_EN_JSON = _PKG / "ui" / "i18n" / "en.json"
+_FR_JSON = _PKG / "ui" / "i18n" / "fr.json"
+_SEARCH_VIEW_PY = _PKG / "ui" / "views" / "search_view.py"
+_SEARCH_VM_PY = _PKG / "ui" / "viewmodels" / "search_viewmodel.py"
 
 
 # ===================================================================
@@ -44,15 +43,13 @@ class TestFix1SearchTrigger:
         """QPushButton for search must be present."""
         src = _SEARCH_VIEW_PY.read_text(encoding="utf-8")
         assert "QPushButton" in src, "QPushButton not imported"
-        assert 'search.btn_search' in src, "search.btn_search key not used"
+        assert "search.btn_search" in src, "search.btn_search key not used"
         assert "_search_btn" in src, "Search button widget not created"
 
     def test_return_pressed_connected(self) -> None:
         """returnPressed signal must be connected to _trigger_search."""
         src = _SEARCH_VIEW_PY.read_text(encoding="utf-8")
-        assert "returnPressed.connect(self._trigger_search)" in src, (
-            "returnPressed not connected"
-        )
+        assert "returnPressed.connect(self._trigger_search)" in src, "returnPressed not connected"
 
     def test_on_text_changed_only_resets_empty(self) -> None:
         """_on_text_changed must NOT call _trigger_search or start debounce."""
@@ -62,15 +59,9 @@ class TestFix1SearchTrigger:
         # Find next def at same or lower indent level
         next_def = src.index("\n    def ", start + 1)
         method_body = src[start:next_def]
-        assert "_trigger_search" not in method_body, (
-            "_on_text_changed still triggers search"
-        )
-        assert "_debounce" not in method_body, (
-            "_on_text_changed still references debounce"
-        )
-        assert "setCurrentIndex(0)" in method_body, (
-            "_on_text_changed should reset to empty state"
-        )
+        assert "_trigger_search" not in method_body, "_on_text_changed still triggers search"
+        assert "_debounce" not in method_body, "_on_text_changed still references debounce"
+        assert "setCurrentIndex(0)" in method_body, "_on_text_changed should reset to empty state"
 
 
 # ===================================================================
@@ -84,9 +75,7 @@ class TestFix2ProfileMVVM:
     def test_view_has_no_active_profile_method(self) -> None:
         """SearchView must not define _active_profile()."""
         src = _SEARCH_VIEW_PY.read_text(encoding="utf-8")
-        assert "def _active_profile" not in src, (
-            "_active_profile method still in view"
-        )
+        assert "def _active_profile" not in src, "_active_profile method still in view"
 
     def test_view_does_not_import_settings_or_profile_manager(self) -> None:
         """View must not import Settings or ProfileManager."""

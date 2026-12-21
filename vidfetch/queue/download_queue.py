@@ -1,5 +1,6 @@
 # vidfetch/queue/download_queue.py
 """Thread-safe download queue with priorities, pause/cancel/retry, and observers."""
+
 from __future__ import annotations
 
 import logging
@@ -7,11 +8,8 @@ import threading
 import time
 from collections.abc import Callable
 from enum import IntEnum
-from pathlib import Path
-from typing import Optional
 
 from vidfetch.core.entities import DownloadJob, DownloadStatus
-from vidfetch.core.exceptions import DownloaderError
 
 logger = logging.getLogger(__name__)
 
@@ -59,16 +57,14 @@ class DownloadQueue:
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
-        self._entries: dict[str, _QueueEntry] = {}      # job_id -> entry
+        self._entries: dict[str, _QueueEntry] = {}  # job_id -> entry
         self._observers: list[ObserverCallback] = []
 
     # ------------------------------------------------------------------
     # Public queue API
     # ------------------------------------------------------------------
 
-    def enqueue(
-        self, job: DownloadJob, priority: Priority = Priority.NORMAL
-    ) -> DownloadJob:
+    def enqueue(self, job: DownloadJob, priority: Priority = Priority.NORMAL) -> DownloadJob:
         """Add *job* to the queue with *priority*.
 
         Args:
@@ -162,12 +158,15 @@ class DownloadQueue:
 
             entry.retry_count += 1
             if entry.retry_count <= _MAX_RETRIES:
-                wait = _BACKOFF_BASE ** entry.retry_count
+                wait = _BACKOFF_BASE**entry.retry_count
                 entry.next_retry_at = time.monotonic() + wait
                 entry.job.status = DownloadStatus.PENDING
                 logger.warning(
                     "Job %s will retry (attempt %d/%d) in %.0fs",
-                    job_id, entry.retry_count, _MAX_RETRIES, wait,
+                    job_id,
+                    entry.retry_count,
+                    _MAX_RETRIES,
+                    wait,
                 )
                 self._notify(entry.job)
                 return True
@@ -191,7 +190,7 @@ class DownloadQueue:
                 entry.job.progress_pct = 100.0
                 self._notify(entry.job)
 
-    def next_ready(self) -> Optional[DownloadJob]:
+    def next_ready(self) -> DownloadJob | None:
         """Return the highest-priority PENDING job that is ready to run.
 
         Returns:
@@ -200,9 +199,9 @@ class DownloadQueue:
         now = time.monotonic()
         with self._lock:
             candidates = [
-                e for e in self._entries.values()
-                if e.job.status == DownloadStatus.PENDING
-                and e.next_retry_at <= now
+                e
+                for e in self._entries.values()
+                if e.job.status == DownloadStatus.PENDING and e.next_retry_at <= now
             ]
             if not candidates:
                 return None

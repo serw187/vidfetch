@@ -3,10 +3,12 @@
 
 Testable without QApplication — import no PySide6 widgets here.
 """
+
 from __future__ import annotations
 
 import asyncio
 import logging
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from PySide6.QtCore import QObject, Signal, Slot
@@ -32,16 +34,16 @@ class SearchViewModel(QObject):
         detail_changed: Emitted when a result card is selected.
     """
 
-    results_changed = Signal(list)       # list[VideoMetadata]
+    results_changed = Signal(list)  # list[VideoMetadata]
     loading_changed = Signal(bool)
     error_occurred = Signal(str)
-    detail_changed = Signal(object)      # VideoMetadata | None
+    detail_changed = Signal(object)  # VideoMetadata | None
 
     def __init__(
         self,
-        search_service: "SearchService",
-        queue: "DownloadQueue",
-        profile_manager: "ProfileManager",
+        search_service: SearchService,
+        queue: DownloadQueue,
+        profile_manager: ProfileManager,
     ) -> None:
         """Initialise the ViewModel.
 
@@ -124,9 +126,7 @@ class SearchViewModel(QObject):
     # Async internals
     # ------------------------------------------------------------------
 
-    async def _do_search(
-        self, query: str, language: str | None, type_filter: str
-    ) -> None:
+    async def _do_search(self, query: str, language: str | None, type_filter: str) -> None:
         self.loading_changed.emit(True)
         try:
             results = await self._search.search(
@@ -146,7 +146,7 @@ class SearchViewModel(QObject):
             self.loading_changed.emit(False)
 
 
-def _resolve_output_dir(profile: Any) -> "Path":  # type: ignore[name-defined]
+def _resolve_output_dir(profile: Any) -> Path:
     from pathlib import Path
 
     from vidfetch.config.settings import Settings

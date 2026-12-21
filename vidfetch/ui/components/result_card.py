@@ -1,16 +1,17 @@
 # vidfetch/ui/components/result_card.py
 """ResultCard: fixed-size card widget for a single search result."""
+
 from __future__ import annotations
 
 import logging
 
-from PySide6.QtCore import Signal, Qt
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
     QPushButton,
-    QSizePolicy,
     QVBoxLayout,
 )
 
@@ -100,6 +101,6 @@ class ResultCard(QFrame):
 
         layout.addLayout(btn_row)
 
-    def mousePressEvent(self, event: object) -> None:  # type: ignore[override]
+    def mousePressEvent(self, event: QMouseEvent) -> None:
         self.selected.emit()
-        super().mousePressEvent(event)  # type: ignore[arg-type]
+        super().mousePressEvent(event)

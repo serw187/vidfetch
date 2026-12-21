@@ -1,12 +1,13 @@
 # vidfetch/ui/views/history_view.py
 """History view: filterable table with CSV export and row actions."""
+
 from __future__ import annotations
 
 import asyncio
 import logging
 from pathlib import Path
 
-from PySide6.QtCore import QDate, QTimer, Qt, Slot
+from PySide6.QtCore import QDate, Qt, QTimer
 from PySide6.QtWidgets import (
     QComboBox,
     QDateEdit,
@@ -117,8 +118,8 @@ class HistoryView(QWidget):
 
     async def _load_history(self) -> None:
         try:
-            from vidfetch.ui.app import _config_dir
             from vidfetch.storage.history_repository import HistoryRepository
+            from vidfetch.ui.app import _config_dir
 
             db_path = _config_dir() / "history.db"
             repo = HistoryRepository(db_path=db_path)
@@ -177,11 +178,10 @@ class HistoryView(QWidget):
             except RuntimeError as exc:
                 logger.error("No event loop for CSV export: %s", exc)
 
-
     async def _export_csv(self, dest: Path) -> None:
         try:
-            from vidfetch.ui.app import _config_dir
             from vidfetch.storage.history_repository import HistoryRepository
+            from vidfetch.ui.app import _config_dir
 
             repo = HistoryRepository(db_path=_config_dir() / "history.db")
             await repo.export_csv(dest)
@@ -210,11 +210,12 @@ class _RowActions(QWidget):
     def _open_folder(self) -> None:
         import subprocess
         import sys
+
         folder = str(self._job.output_dir)
         if sys.platform == "win32":
-            subprocess.Popen(["explorer", folder])  # noqa: S603
+            subprocess.Popen(["explorer", folder])  # noqa: S603, S607 (OS file opener, resolved from PATH)
         else:
-            subprocess.Popen(["xdg-open", folder])  # noqa: S603
+            subprocess.Popen(["xdg-open", folder])  # noqa: S603, S607 (OS file opener, resolved from PATH)
 
     def _delete(self) -> None:
         try:
@@ -225,8 +226,8 @@ class _RowActions(QWidget):
 
     async def _do_delete(self) -> None:
         try:
-            from vidfetch.ui.app import _config_dir
             from vidfetch.storage.history_repository import HistoryRepository
+            from vidfetch.ui.app import _config_dir
 
             repo = HistoryRepository(db_path=_config_dir() / "history.db")
             await repo.delete(self._job.job_id)

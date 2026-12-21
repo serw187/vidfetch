@@ -3,15 +3,20 @@
 
 All subprocess calls use a list of args and shell=False (the default).
 """
+
 from __future__ import annotations
 
 import asyncio
 import logging
 from asyncio.subprocess import PIPE
-from pathlib import Path
+from typing import TYPE_CHECKING
 
-from vidfetch.core.entities import SubtitleTrack
 from vidfetch.core.exceptions import DownloaderError
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from vidfetch.core.entities import SubtitleTrack
 
 logger = logging.getLogger(__name__)
 
@@ -29,9 +34,7 @@ class PostProcessor:
     def __init__(self, ffmpeg_path: str = DEFAULT_FFMPEG) -> None:
         self._ffmpeg = ffmpeg_path
 
-    async def remux_to_mkv(
-        self, video_path: Path, subtitle_tracks: list[SubtitleTrack]
-    ) -> Path:
+    async def remux_to_mkv(self, video_path: Path, subtitle_tracks: list[SubtitleTrack]) -> Path:
         """Remux *video_path* to MKV, optionally muxing subtitle tracks.
 
         Args:
@@ -65,9 +68,7 @@ class PostProcessor:
         await self._run(args, "remux_to_mkv")
         return output_path
 
-    async def convert_to_audio(
-        self, video_path: Path, fmt: str = "mp3"
-    ) -> Path:
+    async def convert_to_audio(self, video_path: Path, fmt: str = "mp3") -> Path:
         """Extract and convert audio from *video_path*.
 
         Args:
@@ -83,10 +84,13 @@ class PostProcessor:
         """
         output_path = video_path.with_suffix(f".{fmt}")
         args = [
-            self._ffmpeg, "-y",
-            "-i", str(video_path),
-            "-vn",               # no video
-            "-acodec", fmt,
+            self._ffmpeg,
+            "-y",
+            "-i",
+            str(video_path),
+            "-vn",  # no video
+            "-acodec",
+            fmt,
             str(output_path),
         ]
         await self._run(args, "convert_to_audio")
@@ -104,15 +108,11 @@ class PostProcessor:
         """
         logger.debug("FFmpeg %s: %s", operation, args)
         try:
-            proc = await asyncio.create_subprocess_exec(
-                *args, stdout=PIPE, stderr=PIPE
-            )
+            proc = await asyncio.create_subprocess_exec(*args, stdout=PIPE, stderr=PIPE)
             _, stderr = await proc.communicate()
         except OSError as exc:
             raise DownloaderError(f"Failed to launch ffmpeg for {operation}: {exc}") from exc
 
         if proc.returncode != 0:
             err = stderr.decode(errors="replace").strip()
-            raise DownloaderError(
-                f"FFmpeg {operation} failed (code {proc.returncode}): {err}"
-            )
+            raise DownloaderError(f"FFmpeg {operation} failed (code {proc.returncode}): {err}")

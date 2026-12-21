@@ -10,6 +10,7 @@ Usage::
     apply_theme(app, mode="auto")          # detects OS preference
     apply_theme(app, mode="dark")          # force dark
 """
+
 from __future__ import annotations
 
 import logging
@@ -44,26 +45,26 @@ class Palette:
     """
 
     # Backgrounds
-    bg_base: str          # main window background
-    bg_surface: str       # cards, panels
-    bg_elevated: str      # tooltips, popups
-    bg_hover: str         # hover state
+    bg_base: str  # main window background
+    bg_surface: str  # cards, panels
+    bg_elevated: str  # tooltips, popups
+    bg_hover: str  # hover state
 
     # Borders
-    border_subtle: str    # dividers, input outlines
-    border_strong: str    # focused inputs
+    border_subtle: str  # dividers, input outlines
+    border_strong: str  # focused inputs
 
     # Text
     text_primary: str
     text_secondary: str
     text_disabled: str
-    text_inverse: str     # on accent backgrounds
+    text_inverse: str  # on accent backgrounds
 
     # Accent (primary action)
-    accent: str           # buttons, links, progress
+    accent: str  # buttons, links, progress
     accent_hover: str
     accent_pressed: str
-    accent_subtle: str    # badge backgrounds, selection
+    accent_subtle: str  # badge backgrounds, selection
 
     # Semantic
     success: str
@@ -83,11 +84,11 @@ class Palette:
     scrollbar_thumb_hover: str
 
     # Status badge colours (background)
-    badge_video: str      # single video — green
-    badge_playlist: str   # playlist — blue
-    badge_channel: str    # channel — violet
-    badge_error: str      # invalid — red
-    badge_pending: str    # detecting — grey
+    badge_video: str  # single video — green
+    badge_playlist: str  # playlist — blue
+    badge_channel: str  # channel — violet
+    badge_error: str  # invalid — red
+    badge_pending: str  # detecting — grey
 
     # Progress states
     progress_running: str
@@ -662,19 +663,22 @@ def _os_prefers_dark() -> bool:
     Returns:
         ``True`` when the OS is in dark mode.
     """
-    settings = QSettings("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion"
-                         "\\Themes\\Personalize", QSettings.Format.NativeFormat)
+    settings = QSettings(
+        "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        QSettings.Format.NativeFormat,
+    )
     use_light = settings.value("AppsUseLightTheme", 1)
     if use_light is not None:
         return str(use_light) == "0"
 
     # Fallback: check Qt style hints
     app = QApplication.instance()
-    if app is not None:
+    if isinstance(app, QApplication):
         style_hints = app.styleHints()
         scheme = style_hints.colorScheme()
         from PySide6.QtCore import Qt
-        return scheme == Qt.ColorScheme.Dark  # type: ignore[attr-defined]
+
+        return bool(scheme == Qt.ColorScheme.Dark)
     return False
 
 

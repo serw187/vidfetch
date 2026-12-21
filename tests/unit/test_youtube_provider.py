@@ -1,5 +1,6 @@
 # tests/unit/test_youtube_provider.py
 """Tests for YouTubeProvider — video, playlist, channel, search, can_handle."""
+
 from __future__ import annotations
 
 import json
@@ -23,30 +24,37 @@ def _load(name: str) -> dict:
 # can_handle
 # ---------------------------------------------------------------------------
 
+
 class TestCanHandle:
     def setup_method(self) -> None:
         wrapper = MagicMock()
         self.provider = YouTubeProvider(wrapper)
 
-    @pytest.mark.parametrize("url", [
-        "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-        "https://youtu.be/dQw4w9WgXcQ",
-        "https://youtube.com/shorts/abc123",
-        "https://www.youtube.com/playlist?list=PLxxx",
-        "https://www.youtube.com/@RickAstleyYT",
-        "https://www.youtube.com/channel/UCxxx",
-        "https://www.youtube.com/user/RickAstley",
-        "https://youtube-nocookie.com/embed/abc",
-    ])
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "https://youtu.be/dQw4w9WgXcQ",
+            "https://youtube.com/shorts/abc123",
+            "https://www.youtube.com/playlist?list=PLxxx",
+            "https://www.youtube.com/@RickAstleyYT",
+            "https://www.youtube.com/channel/UCxxx",
+            "https://www.youtube.com/user/RickAstley",
+            "https://youtube-nocookie.com/embed/abc",
+        ],
+    )
     def test_handles_youtube_urls(self, url: str) -> None:
         assert self.provider.can_handle(url) is True
 
-    @pytest.mark.parametrize("url", [
-        "https://vimeo.com/12345",
-        "https://dailymotion.com/video/x123",
-        "https://twitch.tv/user",
-        "https://example.com/video.mp4",
-    ])
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://vimeo.com/12345",
+            "https://dailymotion.com/video/x123",
+            "https://twitch.tv/user",
+            "https://example.com/video.mp4",
+        ],
+    )
     def test_rejects_non_youtube_urls(self, url: str) -> None:
         assert self.provider.can_handle(url) is False
 
@@ -54,6 +62,7 @@ class TestCanHandle:
 # ---------------------------------------------------------------------------
 # fetch_metadata — single video
 # ---------------------------------------------------------------------------
+
 
 class TestFetchMetadataVideo:
     @pytest.fixture(autouse=True)
@@ -110,6 +119,7 @@ class TestFetchMetadataVideo:
 # fetch_metadata — playlist
 # ---------------------------------------------------------------------------
 
+
 class TestFetchMetadataPlaylist:
     @pytest.fixture(autouse=True)
     def setup(self) -> None:
@@ -136,6 +146,7 @@ class TestFetchMetadataPlaylist:
 # fetch_metadata — channel
 # ---------------------------------------------------------------------------
 
+
 class TestFetchMetadataChannel:
     @pytest.fixture(autouse=True)
     def setup(self) -> None:
@@ -157,6 +168,7 @@ class TestFetchMetadataChannel:
 # ---------------------------------------------------------------------------
 # search
 # ---------------------------------------------------------------------------
+
 
 class TestSearch:
     @pytest.fixture(autouse=True)

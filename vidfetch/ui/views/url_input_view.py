@@ -1,13 +1,13 @@
 # vidfetch/ui/views/url_input_view.py
 """URL input view: multi-line paste, drag & drop .txt, per-line type badges."""
+
 from __future__ import annotations
 
-import asyncio
 import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QMimeData, QTimer, Qt, Slot
+from PySide6.QtCore import Qt, QTimer, Slot
 from PySide6.QtGui import QColor, QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import (
     QComboBox,
@@ -20,13 +20,12 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QPlainTextEdit,
     QPushButton,
-    QSizePolicy,
     QSplitter,
     QVBoxLayout,
     QWidget,
 )
 
-from vidfetch.core.entities import DownloadJob
+from vidfetch.core.entities import DownloadJob, DownloadProfile
 from vidfetch.services.batch_input_parser import InputType
 from vidfetch.ui.i18n import tr
 from vidfetch.ui.theme import current_palette
@@ -51,7 +50,7 @@ _TYPE_BADGE_KEYS: dict[str, str] = {
 class UrlInputView(QWidget):
     """Multi-URL input view."""
 
-    def __init__(self, view_model: "UrlInputViewModel", queue_vm: "QueueViewModel") -> None:
+    def __init__(self, view_model: UrlInputViewModel, queue_vm: QueueViewModel) -> None:
         super().__init__()
         self._vm = view_model
         self._queue_vm = queue_vm
@@ -233,6 +232,7 @@ class UrlInputView(QWidget):
 
     def _on_paste(self) -> None:
         from PySide6.QtGui import QGuiApplication
+
         text = QGuiApplication.clipboard().text()
         if text:
             existing = self._text_edit.toPlainText()
@@ -240,7 +240,9 @@ class UrlInputView(QWidget):
             self._text_edit.setPlainText(existing + sep + text)
 
     def _on_browse(self) -> None:
-        folder = QFileDialog.getExistingDirectory(self, tr("url.output_label"), self._output_edit.text())
+        folder = QFileDialog.getExistingDirectory(
+            self, tr("url.output_label"), self._output_edit.text()
+        )
         if folder:
             self._output_edit.setText(folder)
 
@@ -249,6 +251,8 @@ class UrlInputView(QWidget):
 
     def _on_add_all(self) -> None:
         profile = self._current_profile()
+        if profile is None:
+            return
         output_dir = self._output_edit.text() or str(self._default_output_dir())
         self._vm.on_add_all_to_queue(profile, output_dir, [], "")
 
@@ -262,10 +266,12 @@ class UrlInputView(QWidget):
         for p in pm.get_all():
             self._profile_combo.addItem(p.name, p)
 
-    def _current_profile(self) -> object:
-        return self._profile_combo.currentData()
+    def _current_profile(self) -> DownloadProfile | None:
+        data = self._profile_combo.currentData()
+        return data if isinstance(data, DownloadProfile) else None
 
     @staticmethod
     def _default_output_dir() -> Path:
         from vidfetch.config.settings import Settings
+
         return Path(Settings.load().output_dir).resolve()

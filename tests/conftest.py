@@ -1,5 +1,6 @@
 # tests/conftest.py
 """Shared pytest fixtures — zero real network calls."""
+
 from __future__ import annotations
 
 import json
@@ -11,13 +12,10 @@ import pytest
 
 from vidfetch.core.entities import (
     DownloadJob,
-    DownloadProfile,
-    DownloadStatus,
     SubtitleFormat,
     SubtitleTrack,
     VideoFormat,
     VideoMetadata,
-    VideoQuality,
 )
 from vidfetch.downloader.ytdlp_wrapper import YtDlpWrapper
 from vidfetch.security.path_sanitizer import PathSanitizer
@@ -30,6 +28,7 @@ FIXTURES_DIR = Path(__file__).parent / "fixtures"
 # Fixture data helpers
 # ---------------------------------------------------------------------------
 
+
 def load_fixture(name: str) -> dict[str, Any]:
     """Load a JSON fixture file by name (without extension)."""
     return json.loads((FIXTURES_DIR / f"{name}.json").read_text(encoding="utf-8"))
@@ -38,6 +37,7 @@ def load_fixture(name: str) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # Entity fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def sample_format() -> VideoFormat:
@@ -91,7 +91,9 @@ def sample_metadata(sample_format: VideoFormat, sample_subtitle: SubtitleTrack) 
 
 
 @pytest.fixture
-def sample_job(sample_metadata: VideoMetadata, sample_format: VideoFormat, tmp_path: Path) -> DownloadJob:
+def sample_job(
+    sample_metadata: VideoMetadata, sample_format: VideoFormat, tmp_path: Path
+) -> DownloadJob:
     return DownloadJob(
         metadata=sample_metadata,
         chosen_format=sample_format,
@@ -102,6 +104,7 @@ def sample_job(sample_metadata: VideoMetadata, sample_format: VideoFormat, tmp_p
 # ---------------------------------------------------------------------------
 # Security fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def url_validator() -> URLValidator:
@@ -116,6 +119,7 @@ def path_sanitizer(tmp_path: Path) -> PathSanitizer:
 # ---------------------------------------------------------------------------
 # Mock YtDlpWrapper
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def mock_wrapper() -> MagicMock:

@@ -4,6 +4,7 @@
 Rejects private/loopback IP ranges and non-HTTP(S) schemes before any
 network request is made.
 """
+
 from __future__ import annotations
 
 import ipaddress
@@ -22,13 +23,13 @@ _BLOCKED_NETWORKS: tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...] = (
     ipaddress.IPv4Network("192.168.0.0/16"),
     ipaddress.IPv4Network("127.0.0.0/8"),
     ipaddress.IPv4Network("169.254.0.0/16"),  # link-local
-    ipaddress.IPv4Network("100.64.0.0/10"),   # shared address space
+    ipaddress.IPv4Network("100.64.0.0/10"),  # shared address space
     ipaddress.IPv4Network("0.0.0.0/8"),
     ipaddress.IPv4Network("240.0.0.0/4"),
     ipaddress.IPv6Network("::1/128"),
-    ipaddress.IPv6Network("fc00::/7"),        # ULA
-    ipaddress.IPv6Network("fe80::/10"),       # link-local
-    ipaddress.IPv6Network("::ffff:0:0/96"),   # IPv4-mapped
+    ipaddress.IPv6Network("fc00::/7"),  # ULA
+    ipaddress.IPv6Network("fe80::/10"),  # link-local
+    ipaddress.IPv6Network("::ffff:0:0/96"),  # IPv4-mapped
 )
 
 _ALLOWED_SCHEMES: frozenset[str] = frozenset({"http", "https"})
@@ -86,15 +87,16 @@ class URLValidator:
         self._check_ssrf(host, raw_url)
 
         # Rebuild normalised URL (lowercase scheme + host)
-        normalised = urlunparse((
-            scheme,
-            parsed.netloc.lower() if parsed.port is None
-            else f"{host.lower()}:{parsed.port}",
-            parsed.path,
-            parsed.params,
-            parsed.query,
-            parsed.fragment,
-        ))
+        normalised = urlunparse(
+            (
+                scheme,
+                parsed.netloc.lower() if parsed.port is None else f"{host.lower()}:{parsed.port}",
+                parsed.path,
+                parsed.params,
+                parsed.query,
+                parsed.fragment,
+            )
+        )
         logger.debug("URL validated: %s -> %s", raw_url, normalised)
         return normalised
 

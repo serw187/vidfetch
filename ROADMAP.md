@@ -29,8 +29,7 @@ Versioning sémantique : `MAJOR.MINOR.PATCH`
 - [x] `__main__.py` : CLI minimale (`python -m vidfetch <url>`)
 - [x] Tests unitaires > 80%, zéro appel réseau réel
 
-Note yt-dlp a été inclus dans le projet pour la portabilité via curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o yt-dlp
-Il faudra maj certains trucs.
+Note : `yt-dlp` est une dépendance déclarée de `pyproject.toml`, plus un binaire copié à la main (ADR 0001).
 
 **Critères de sortie :**
 
@@ -117,7 +116,7 @@ Il faudra maj certains trucs.
 
 | Dépendance  | Usage           | Politique                                |
 | ----------- | --------------- | ---------------------------------------- |
-| `yt-dlp`    | Moteur DL       | Binaire dans le venv prévoir update auto |
+| `yt-dlp`    | Moteur DL       | Dépendance déclarée (`uv.lock`), exécutable du venv — ADR 0001 |
 | `PySide6`   | GUI             | Update manuelle après test               |
 | `aiosqlite` | Historique      | Patch auto Dependabot                    |
 | `aiohttp`   | Réseau          | Patch auto Dependabot                    |

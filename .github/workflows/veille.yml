@@ -1,0 +1,59 @@
+name: Veille
+
+# Chaque jour à 18 h, heure de Paris. GitHub ne connaît que l'UTC : les deux
+# horaires couvrent l'heure d'hiver (17 h UTC) et l'heure d'été (16 h UTC) ;
+# seul celui qui tombe à 18 h à Paris continue. Ne dépend pas de Claude.
+on:
+  schedule:
+    - cron: "0 16 * * *"
+    - cron: "0 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rien n'a bougé depuis 2 jours ?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          set -euo pipefail
+          title="Rien n'a bougé depuis 2 jours"
+
+          if [ -n "$SCHEDULE" ]; then
+            offset=$(TZ=Europe/Paris date +%z)   # +0100 l'hiver, +0200 l'été
+            expected="0 17 * * *"
+            [ "$offset" = "+0200" ] && expected="0 16 * * *"
+            if [ "$SCHEDULE" != "$expected" ]; then
+              echo "Horaire $SCHEDULE hors de 18 h à Paris (décalage $offset) : rien à faire."
+              exit 0
+            fi
+          fi
+
+          last=$(gh api "repos/$REPO/issues?state=all&sort=updated&direction=desc&per_page=1" \
+            --jq '.[0].updated_at // ""')
+          review=$(gh api "repos/$REPO/issues?state=open&labels=review&per_page=1" --jq 'length')
+          open_alert=$(gh api "repos/$REPO/issues?state=open&labels=blocked&per_page=100" \
+            --jq "[.[] | select(.title == \"$title\")] | length")
+
+          now=$(date -u +%s)
+          last_ts=0
+          [ -n "$last" ] && last_ts=$(date -u -d "$last" +%s)
+          idle_h=$(( (now - last_ts) / 3600 ))
+          echo "Dernier mouvement : ${last:-jamais} (${idle_h} h). En review : $review. Alerte ouverte : $open_alert."
+
+          if [ "$idle_h" -lt 48 ] || [ "$review" -gt 0 ] || [ "$open_alert" -gt 0 ]; then
+            echo "Pas d'alerte."
+            exit 0
+          fi
+
+          gh api "repos/$REPO/issues" \
+            -f title="$title" \
+            -f body="Aucune issue ni PR n'a bougé depuis ${idle_h} h (dernier mouvement : ${last:-jamais}) et aucune PR n'attend en \`review\`. La tâche planifiée de 7 h a sans doute échoué ou s'arrête sur la première ligne de \`.claude/rules/rythme.md\`. À vérifier : la liste des tâches planifiées et la dernière session lancée. _Issue ouverte par .github/workflows/veille.yml._" \
+            -f "labels[]=blocked" --jq '.html_url'

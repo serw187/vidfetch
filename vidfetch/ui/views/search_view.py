@@ -1,15 +1,17 @@
 # vidfetch/ui/views/search_view.py
 """Search view: query bar, filters, scrollable results grid, detail panel."""
+
 from __future__ import annotations
 
 import logging
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QSize, Qt, Slot
+from PySide6.QtCore import Qt, Slot
 from PySide6.QtWidgets import (
     QComboBox,
     QHBoxLayout,
     QLabel,
+    QLayoutItem,
     QLineEdit,
     QPushButton,
     QScrollArea,
@@ -41,7 +43,7 @@ class SearchView(QWidget):
         view_model: SearchViewModel instance.
     """
 
-    def __init__(self, view_model: "SearchViewModel") -> None:
+    def __init__(self, view_model: SearchViewModel) -> None:
         super().__init__()
         self._vm = view_model
         self._cards: list[ResultCard] = []
@@ -116,7 +118,7 @@ class SearchView(QWidget):
         # Empty state
         empty = QLabel(tr("search.empty"))
         empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._state_stack.addWidget(empty)   # index 0
+        self._state_stack.addWidget(empty)  # index 0
 
         # Loading state
         loading = QLabel(tr("search.loading"))
@@ -131,7 +133,7 @@ class SearchView(QWidget):
         self._grid_layout = _WrapLayout(self._grid_container, spacing=12)
         self._grid_container.setLayout(self._grid_layout)
         scroll.setWidget(self._grid_container)
-        self._state_stack.addWidget(scroll)   # index 2
+        self._state_stack.addWidget(scroll)  # index 2
 
         # Error state
         self._error_label = QLabel()
@@ -182,8 +184,9 @@ class SearchView(QWidget):
         # Clear existing cards
         while self._grid_layout.count():
             item = self._grid_layout.takeAt(0)
-            if item and item.widget():
-                item.widget().deleteLater()
+            widget = item.widget() if item is not None else None
+            if widget is not None:
+                widget.deleteLater()
         self._cards.clear()
 
         if not results:
@@ -255,7 +258,7 @@ class _WrapLayout(QVBoxLayout):
             self._row = None
             self._col = 0
 
-    def takeAt(self, index: int) -> object:
+    def takeAt(self, index: int) -> QLayoutItem | None:
         # Remove entire row widgets from super
         item = super().takeAt(index)
         self._row = None
@@ -332,9 +335,7 @@ class _DetailPanel(QWidget):
         self._provider.setText(f"Provider: {meta.provider_id}")
 
         fmt_strs = [f"{f.resolution} ({f.ext})" for f in meta.formats[:5]]
-        self._formats_label.setText(
-            f"{tr('search.detail_formats')}:\n" + "\n".join(fmt_strs)
-        )
+        self._formats_label.setText(f"{tr('search.detail_formats')}:\n" + "\n".join(fmt_strs))
 
 
 # ---------------------------------------------------------------------------

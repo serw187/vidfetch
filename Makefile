@@ -5,8 +5,8 @@ install:
 	uv sync --all-extras
 
 lint:
-	uv run ruff check vidfetch tests
-	uv run ruff format --check vidfetch tests
+	uv run ruff check vidfetch tests tools
+	uv run ruff format --check vidfetch tests tools
 
 typecheck:
 	uv run mypy --strict vidfetch/

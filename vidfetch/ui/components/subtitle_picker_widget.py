@@ -1,5 +1,6 @@
 # vidfetch/ui/components/subtitle_picker_widget.py
 """SubtitlePickerWidget: language checklist + format + embed option."""
+
 from __future__ import annotations
 
 import logging
@@ -115,7 +116,7 @@ class SubtitlePickerWidget(QWidget):
         Returns:
             Selected :class:`~vidfetch.core.entities.SubtitleFormat`.
         """
-        return self._fmt_combo.currentData()
+        return SubtitleFormat(self._fmt_combo.currentData())
 
     def embed_enabled(self) -> bool:
         """Return whether MKV embedding is requested.

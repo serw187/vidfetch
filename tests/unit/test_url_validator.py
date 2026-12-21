@@ -1,5 +1,6 @@
 # tests/unit/test_url_validator.py
 """Tests for URLValidator — schemes, private IPs, SSRF prevention."""
+
 from __future__ import annotations
 
 import pytest
@@ -13,6 +14,7 @@ validator = URLValidator()
 # ---------------------------------------------------------------------------
 # Valid URLs
 # ---------------------------------------------------------------------------
+
 
 class TestValidURLs:
     def test_simple_https(self) -> None:
@@ -54,15 +56,19 @@ class TestValidURLs:
 # Forbidden schemes
 # ---------------------------------------------------------------------------
 
+
 class TestForbiddenSchemes:
-    @pytest.mark.parametrize("url", [
-        "ftp://example.com/file.mp4",
-        "file:///etc/passwd",
-        "javascript:alert(1)",
-        "data:text/html,<h1>XSS</h1>",
-        "ssh://user@host",
-        "rtmp://stream.example.com/live",
-    ])
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "ftp://example.com/file.mp4",
+            "file:///etc/passwd",
+            "javascript:alert(1)",
+            "data:text/html,<h1>XSS</h1>",
+            "ssh://user@host",
+            "rtmp://stream.example.com/live",
+        ],
+    )
     def test_rejects_forbidden_scheme(self, url: str) -> None:
         with pytest.raises(SecurityError, match="scheme"):
             validator.validate(url)
@@ -72,19 +78,23 @@ class TestForbiddenSchemes:
 # Private / reserved IP addresses (SSRF)
 # ---------------------------------------------------------------------------
 
+
 class TestPrivateIPs:
-    @pytest.mark.parametrize("url", [
-        "http://127.0.0.1/",
-        "http://127.1.2.3/path",
-        "http://10.0.0.1/admin",
-        "http://10.255.255.255/",
-        "http://172.16.0.1/",
-        "http://172.31.255.255/",
-        "http://192.168.1.1/router",
-        "http://192.168.0.1/",
-        "http://169.254.169.254/latest/meta-data/",   # AWS metadata
-        "http://100.64.0.1/",                          # shared address space
-    ])
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "http://127.0.0.1/",
+            "http://127.1.2.3/path",
+            "http://10.0.0.1/admin",
+            "http://10.255.255.255/",
+            "http://172.16.0.1/",
+            "http://172.31.255.255/",
+            "http://192.168.1.1/router",
+            "http://192.168.0.1/",
+            "http://169.254.169.254/latest/meta-data/",  # AWS metadata
+            "http://100.64.0.1/",  # shared address space
+        ],
+    )
     def test_rejects_private_ipv4(self, url: str) -> None:
         with pytest.raises(SecurityError, match="private"):
             validator.validate(url)
@@ -106,6 +116,7 @@ class TestPrivateIPs:
 # ---------------------------------------------------------------------------
 # Malformed inputs
 # ---------------------------------------------------------------------------
+
 
 class TestMalformedURLs:
     def test_empty_string(self) -> None:

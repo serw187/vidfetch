@@ -9,11 +9,11 @@ Selection strategy per profile:
 - AUDIO_ONLY: best audio-only stream
 - CUSTOM   : caller supplies a specific format_id
 """
+
 from __future__ import annotations
 
 import logging
 import re
-from typing import Optional
 
 from vidfetch.core.entities import VideoFormat, VideoQuality
 from vidfetch.core.exceptions import DownloaderError
@@ -53,7 +53,7 @@ class FormatSelector:
         self,
         formats: tuple[VideoFormat, ...],
         profile: VideoQuality,
-        custom_format_id: Optional[str] = None,
+        custom_format_id: str | None = None,
     ) -> VideoFormat:
         """Choose the best format matching *profile*.
 
@@ -92,7 +92,7 @@ class FormatSelector:
     def _select_custom(
         self,
         formats: tuple[VideoFormat, ...],
-        format_id: Optional[str],
+        format_id: str | None,
     ) -> VideoFormat:
         if not format_id:
             raise DownloaderError("custom_format_id must be provided for CUSTOM profile.")
@@ -119,19 +119,14 @@ class FormatSelector:
         pool = combined or list(formats)
         return max(pool, key=lambda f: (_extract_height(f.resolution), f.filesize_approx or 0))
 
-    def _select_by_height(
-        self, formats: tuple[VideoFormat, ...], max_height: int
-    ) -> VideoFormat:
+    def _select_by_height(self, formats: tuple[VideoFormat, ...], max_height: int) -> VideoFormat:
         """Best format at or below *max_height*."""
         candidates = [
-            f for f in formats
-            if _extract_height(f.resolution) <= max_height and _has_video(f)
+            f for f in formats if _extract_height(f.resolution) <= max_height and _has_video(f)
         ]
         if not candidates:
             # Fallback: just pick the lowest available height
-            logger.warning(
-                "No format ≤ %dp found; falling back to lowest available.", max_height
-            )
+            logger.warning("No format ≤ %dp found; falling back to lowest available.", max_height)
             candidates = [f for f in formats if _has_video(f)]
         if not candidates:
             raise DownloaderError(f"No video format available for height ≤ {max_height}p.")

@@ -1,13 +1,17 @@
 # vidfetch/services/playlist_resolver.py
 """Expand playlists and channels into individual VideoMetadata objects."""
+
 from __future__ import annotations
 
 import logging
-from typing import Optional
+from typing import TYPE_CHECKING
 
-from vidfetch.core.entities import VideoMetadata
 from vidfetch.core.exceptions import ProviderError
-from vidfetch.providers.registry import ProviderRegistry
+
+if TYPE_CHECKING:
+    from vidfetch.core.entities import VideoMetadata
+    from vidfetch.downloader.ytdlp_wrapper import YtDlpWrapper
+    from vidfetch.providers.registry import ProviderRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +27,7 @@ class PlaylistResolver:
     def __init__(
         self,
         registry: ProviderRegistry,
-        max_items: Optional[int] = None,
+        max_items: int | None = None,
     ) -> None:
         self._registry = registry
         self._max_items = max_items
@@ -76,9 +80,7 @@ class PlaylistResolver:
 
         return results
 
-    async def _fetch_entries(
-        self, url: str, provider: object
-    ) -> list[VideoMetadata]:
+    async def _fetch_entries(self, url: str, provider: object) -> list[VideoMetadata]:
         """Internal: extract per-video metadata from a playlist provider.
 
         The provider's ``fetch_metadata`` is expected to return a
@@ -98,11 +100,10 @@ class PlaylistResolver:
             return []
 
         # Re-extract with flat-playlist to get individual video URLs
-        from vidfetch.downloader.ytdlp_wrapper import YtDlpWrapper  # noqa: PLC0415
 
         # Access the wrapper through the provider; both YouTube and Generic
         # expose it as ``_wrapper``.
-        wrapper: Optional[YtDlpWrapper] = getattr(provider, "_wrapper", None)
+        wrapper: YtDlpWrapper | None = getattr(provider, "_wrapper", None)
         if wrapper is None:
             logger.warning("Provider '%s' has no _wrapper; cannot expand playlist.", provider)
             return []
@@ -118,5 +119,7 @@ class PlaylistResolver:
         results: list[VideoMetadata] = []
         for entry in entries_raw:
             if entry:
-                results.append(_info_to_metadata(entry, getattr(provider, "provider_id", "generic")))
+                results.append(
+                    _info_to_metadata(entry, getattr(provider, "provider_id", "generic"))
+                )
         return results
