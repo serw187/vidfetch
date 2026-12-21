@@ -1,8 +1,8 @@
 # tests/unit/test_history_repository.py
 """Tests for HistoryRepository — CRUD, anti-duplicate, CSV export, search."""
+
 from __future__ import annotations
 
-from datetime import date, datetime
 from pathlib import Path
 
 import pytest
@@ -15,10 +15,10 @@ from vidfetch.core.entities import (
 )
 from vidfetch.storage.history_repository import HistoryRepository
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 def _make_job(
     url: str = "https://youtube.com/watch?v=test",
@@ -27,14 +27,25 @@ def _make_job(
     tmp_path: Path | None = None,
 ) -> DownloadJob:
     fmt = VideoFormat(
-        format_id="22", ext="mp4", resolution="720p",
-        filesize_approx=None, vcodec="avc1", acodec="mp4a",
+        format_id="22",
+        ext="mp4",
+        resolution="720p",
+        filesize_approx=None,
+        vcodec="avc1",
+        acodec="mp4a",
     )
     meta = VideoMetadata(
-        url=url, title=title, description=None,
-        duration_seconds=120, thumbnail_url=None, uploader="Tester",
-        upload_date="20240101", view_count=1000,
-        formats=(fmt,), subtitles=(), provider_id="youtube",
+        url=url,
+        title=title,
+        description=None,
+        duration_seconds=120,
+        thumbnail_url=None,
+        uploader="Tester",
+        upload_date="20240101",
+        view_count=1000,
+        formats=(fmt,),
+        subtitles=(),
+        provider_id="youtube",
     )
     job = DownloadJob(
         metadata=meta,
@@ -62,6 +73,7 @@ async def migrated_repo(tmp_path: Path) -> HistoryRepository:
 # migrate / schema
 # ---------------------------------------------------------------------------
 
+
 class TestMigrate:
     @pytest.mark.asyncio
     async def test_migrate_creates_db(self, tmp_path: Path) -> None:
@@ -82,6 +94,7 @@ class TestMigrate:
 # add / exists
 # ---------------------------------------------------------------------------
 
+
 class TestAddAndExists:
     @pytest.mark.asyncio
     async def test_add_job(self, migrated_repo: HistoryRepository, tmp_path: Path) -> None:
@@ -90,9 +103,7 @@ class TestAddAndExists:
         assert await migrated_repo.exists(job.metadata.url)
 
     @pytest.mark.asyncio
-    async def test_exists_returns_false_for_unknown(
-        self, migrated_repo: HistoryRepository
-    ) -> None:
+    async def test_exists_returns_false_for_unknown(self, migrated_repo: HistoryRepository) -> None:
         assert not await migrated_repo.exists("https://youtube.com/watch?v=notexist")
 
     @pytest.mark.asyncio
@@ -121,9 +132,12 @@ class TestAddAndExists:
 # delete
 # ---------------------------------------------------------------------------
 
+
 class TestDelete:
     @pytest.mark.asyncio
-    async def test_delete_removes_job(self, migrated_repo: HistoryRepository, tmp_path: Path) -> None:
+    async def test_delete_removes_job(
+        self, migrated_repo: HistoryRepository, tmp_path: Path
+    ) -> None:
         job = _make_job(tmp_path=tmp_path)
         await migrated_repo.add(job)
         await migrated_repo.delete(job.job_id)
@@ -140,13 +154,16 @@ class TestDelete:
 # search
 # ---------------------------------------------------------------------------
 
+
 class TestSearch:
     @pytest.mark.asyncio
     async def test_search_all_returns_all(
         self, migrated_repo: HistoryRepository, tmp_path: Path
     ) -> None:
         for i in range(3):
-            await migrated_repo.add(_make_job(url=f"https://youtube.com/watch?v={i}", tmp_path=tmp_path))
+            await migrated_repo.add(
+                _make_job(url=f"https://youtube.com/watch?v={i}", tmp_path=tmp_path)
+            )
         results = await migrated_repo.search()
         assert len(results) == 3
 
@@ -155,19 +172,19 @@ class TestSearch:
         self, migrated_repo: HistoryRepository, tmp_path: Path
     ) -> None:
         await migrated_repo.add(_make_job(title="Python Tutorial", tmp_path=tmp_path))
-        await migrated_repo.add(_make_job(
-            url="https://youtube.com/watch?v=other",
-            title="Rick Astley",
-            tmp_path=tmp_path,
-        ))
+        await migrated_repo.add(
+            _make_job(
+                url="https://youtube.com/watch?v=other",
+                title="Rick Astley",
+                tmp_path=tmp_path,
+            )
+        )
         results = await migrated_repo.search(query="Python")
         assert len(results) == 1
         assert results[0].metadata.title == "Python Tutorial"
 
     @pytest.mark.asyncio
-    async def test_search_by_status(
-        self, migrated_repo: HistoryRepository, tmp_path: Path
-    ) -> None:
+    async def test_search_by_status(self, migrated_repo: HistoryRepository, tmp_path: Path) -> None:
         done_job = _make_job(
             url="https://youtube.com/watch?v=done",
             status=DownloadStatus.DONE,
@@ -195,9 +212,7 @@ class TestSearch:
         assert len(results_none) == 0
 
     @pytest.mark.asyncio
-    async def test_search_empty_returns_empty_list(
-        self, migrated_repo: HistoryRepository
-    ) -> None:
+    async def test_search_empty_returns_empty_list(self, migrated_repo: HistoryRepository) -> None:
         results = await migrated_repo.search()
         assert results == []
 
@@ -205,6 +220,7 @@ class TestSearch:
 # ---------------------------------------------------------------------------
 # export_csv
 # ---------------------------------------------------------------------------
+
 
 class TestExportCsv:
     @pytest.mark.asyncio
@@ -254,10 +270,12 @@ class TestExportCsv:
         self, migrated_repo: HistoryRepository, tmp_path: Path
     ) -> None:
         for i in range(5):
-            await migrated_repo.add(_make_job(
-                url=f"https://youtube.com/watch?v={i}",
-                tmp_path=tmp_path,
-            ))
+            await migrated_repo.add(
+                _make_job(
+                    url=f"https://youtube.com/watch?v={i}",
+                    tmp_path=tmp_path,
+                )
+            )
         csv_path = tmp_path / "multi.csv"
         await migrated_repo.export_csv(csv_path)
         lines = csv_path.read_text(encoding="utf-8").strip().splitlines()

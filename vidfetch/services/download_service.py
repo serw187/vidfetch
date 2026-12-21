@@ -1,20 +1,24 @@
 # vidfetch/services/download_service.py
 """Orchestrates the complete download lifecycle for one DownloadJob."""
+
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
-from pathlib import Path
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from vidfetch.core.entities import DownloadJob, DownloadStatus
 from vidfetch.core.exceptions import DownloaderError, StorageError
-from vidfetch.core.interfaces import HistoryRepositoryProtocol
-from vidfetch.downloader.format_selector import FormatSelector
-from vidfetch.downloader.post_processor import PostProcessor
-from vidfetch.downloader.ytdlp_wrapper import YtDlpWrapper
-from vidfetch.subtitles.embedder import SubtitleEmbedder
-from vidfetch.subtitles.fetcher import SubtitleFetcher
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from pathlib import Path
+
+    from vidfetch.core.interfaces import HistoryRepositoryProtocol
+    from vidfetch.downloader.format_selector import FormatSelector
+    from vidfetch.downloader.post_processor import PostProcessor
+    from vidfetch.downloader.ytdlp_wrapper import YtDlpWrapper
+    from vidfetch.subtitles.embedder import SubtitleEmbedder
+    from vidfetch.subtitles.fetcher import SubtitleFetcher
 
 logger = logging.getLogger(__name__)
 
@@ -38,14 +42,14 @@ class DownloadService:
         subtitle_fetcher: SubtitleFetcher,
         subtitle_embedder: SubtitleEmbedder,
         post_processor: PostProcessor,
-        history_repository: Optional[HistoryRepositoryProtocol] = None,
+        history_repository: HistoryRepositoryProtocol | None = None,
     ) -> None:
         self._wrapper = wrapper
         self._selector = format_selector
         self._sub_fetcher = subtitle_fetcher
         self._sub_embedder = subtitle_embedder
         self._post = post_processor
-        self._history: Optional[HistoryRepositoryProtocol] = history_repository
+        self._history: HistoryRepositoryProtocol | None = history_repository
 
     async def start(
         self,
@@ -53,7 +57,7 @@ class DownloadService:
         on_progress: Callable[[DownloadJob], None],
         on_error: Callable[[DownloadJob, Exception], None],
         on_complete: Callable[[DownloadJob], None],
-        cookie_file: Optional[Path] = None,
+        cookie_file: Path | None = None,
     ) -> None:
         """Run the full download pipeline for *job*.
 
@@ -88,11 +92,7 @@ class DownloadService:
 
         # 2. Download
         job.status = DownloadStatus.RUNNING
-        output_template = (
-            job.output_dir
-            / "%(uploader)s"
-            / "%(title)s.%(ext)s"
-        )
+        output_template = job.output_dir / "%(uploader)s" / "%(title)s.%(ext)s"
 
         try:
             await self._wrapper.download(
@@ -139,9 +139,7 @@ class DownloadService:
         if fmt is None:
             return
 
-        track_pairs = await self._sub_fetcher.fetch(
-            job.metadata, languages, fmt, include_auto=True
-        )
+        track_pairs = await self._sub_fetcher.fetch(job.metadata, languages, fmt, include_auto=True)
         if track_pairs:
             for track, content in track_pairs:
                 try:

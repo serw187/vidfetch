@@ -1,10 +1,11 @@
 # vidfetch/providers/youtube.py
 """YouTube provider: handles videos, playlists, channels and text search."""
+
 from __future__ import annotations
 
 import logging
 import re
-from typing import Optional
+from typing import TYPE_CHECKING
 
 from vidfetch.core.entities import (
     SubtitleFormat,
@@ -14,14 +15,14 @@ from vidfetch.core.entities import (
 )
 from vidfetch.core.exceptions import ProviderError
 from vidfetch.core.interfaces import AbstractProvider
-from vidfetch.downloader.ytdlp_wrapper import YtDlpWrapper
+
+if TYPE_CHECKING:
+    from vidfetch.downloader.ytdlp_wrapper import YtDlpWrapper
 
 logger = logging.getLogger(__name__)
 
 # Patterns that identify YouTube URLs
-_YT_DOMAINS = re.compile(
-    r"(youtube\.com|youtu\.be|youtube-nocookie\.com)", re.IGNORECASE
-)
+_YT_DOMAINS = re.compile(r"(youtube\.com|youtu\.be|youtube-nocookie\.com)", re.IGNORECASE)
 _PLAYLIST_RE = re.compile(r"[?&]list=", re.IGNORECASE)
 _CHANNEL_RE = re.compile(
     r"youtube\.com/(@[\w\-]+|channel/[\w\-]+|user/[\w\-]+|c/[\w\-]+)",
@@ -43,14 +44,16 @@ def _parse_formats(raw_formats: list[dict]) -> tuple[VideoFormat, ...]:  # type:
         fmt_id = str(f.get("format_id", ""))
         if not fmt_id:
             continue
-        result.append(VideoFormat(
-            format_id=fmt_id,
-            ext=str(f.get("ext", "mp4")),
-            resolution=str(f.get("resolution") or f"{f.get('height', 0)}p"),
-            filesize_approx=f.get("filesize") or f.get("filesize_approx"),
-            vcodec=str(f.get("vcodec", "none")),
-            acodec=str(f.get("acodec", "none")),
-        ))
+        result.append(
+            VideoFormat(
+                format_id=fmt_id,
+                ext=str(f.get("ext", "mp4")),
+                resolution=str(f.get("resolution") or f"{f.get('height', 0)}p"),
+                filesize_approx=f.get("filesize") or f.get("filesize_approx"),
+                vcodec=str(f.get("vcodec", "none")),
+                acodec=str(f.get("acodec", "none")),
+            )
+        )
     return tuple(result)
 
 
@@ -67,12 +70,14 @@ def _parse_subtitles(
         for entry in sub_list:
             ext = entry.get("ext", "vtt")
             fmt = _SUBTITLE_FMT_MAP.get(ext, SubtitleFormat.VTT)
-            tracks.append(SubtitleTrack(
-                language_code=lang_code,
-                language_name=entry.get("name", lang_code),
-                fmt=fmt,
-                is_auto_generated=False,
-            ))
+            tracks.append(
+                SubtitleTrack(
+                    language_code=lang_code,
+                    language_name=entry.get("name", lang_code),
+                    fmt=fmt,
+                    is_auto_generated=False,
+                )
+            )
             break  # one track per language
 
     for lang_code, sub_list in auto_subs_dict.items():
@@ -81,12 +86,14 @@ def _parse_subtitles(
         for entry in sub_list:
             ext = entry.get("ext", "vtt")
             fmt = _SUBTITLE_FMT_MAP.get(ext, SubtitleFormat.VTT)
-            tracks.append(SubtitleTrack(
-                language_code=lang_code,
-                language_name=entry.get("name", lang_code),
-                fmt=fmt,
-                is_auto_generated=True,
-            ))
+            tracks.append(
+                SubtitleTrack(
+                    language_code=lang_code,
+                    language_name=entry.get("name", lang_code),
+                    fmt=fmt,
+                    is_auto_generated=True,
+                )
+            )
             break
 
     return tuple(tracks)
@@ -169,7 +176,7 @@ class YouTubeProvider(AbstractProvider):
         self,
         query: str,
         max_results: int = 10,
-        language: Optional[str] = None,
+        language: str | None = None,
     ) -> list[VideoMetadata]:
         """Search YouTube using yt-dlp's ``ytsearch`` pseudo-URL.
 

@@ -1,5 +1,6 @@
 # vidfetch/ui/viewmodels/url_input_viewmodel.py
 """ViewModel for the multi-URL input view."""
+
 from __future__ import annotations
 
 import asyncio
@@ -9,7 +10,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QObject, Signal, Slot
 
-from vidfetch.core.entities import DownloadJob, DownloadProfile, VideoFormat
+from vidfetch.core.entities import DownloadJob, DownloadProfile, VideoFormat, VideoMetadata
 from vidfetch.core.exceptions import VidfetchError
 from vidfetch.services.batch_input_parser import BatchInputParser, InputType, ParsedInput
 
@@ -34,19 +35,19 @@ class UrlInputViewModel(QObject):
         counter_changed: URL type counts updated.
     """
 
-    line_validated = Signal(int, str, str)   # index, InputType.value, display
-    playlist_resolved = Signal(str, int)      # url, count
-    duplicates_found = Signal(list)           # list[str] urls
-    queue_ready = Signal(list)               # list[DownloadJob]
+    line_validated = Signal(int, str, str)  # index, InputType.value, display
+    playlist_resolved = Signal(str, int)  # url, count
+    duplicates_found = Signal(list)  # list[str] urls
+    queue_ready = Signal(list)  # list[DownloadJob]
     error_occurred = Signal(str)
     loading_changed = Signal(bool)
     counter_changed = Signal(int, int, int, int)  # valid, playlists, channels, invalid
 
     def __init__(
         self,
-        playlist_resolver: "PlaylistResolver",
-        queue: "DownloadQueue",
-        profile_manager: "ProfileManager",
+        playlist_resolver: PlaylistResolver,
+        queue: DownloadQueue,
+        profile_manager: ProfileManager,
     ) -> None:
         """Initialise the ViewModel.
 
@@ -61,7 +62,7 @@ class UrlInputViewModel(QObject):
         self._profile_mgr = profile_manager
         self._parser = BatchInputParser()
         self._parsed: list[ParsedInput] = []
-        self._resolved_entries: dict[str, list] = {}  # url → list[VideoMetadata]
+        self._resolved_entries: dict[str, list[VideoMetadata]] = {}
 
     # ------------------------------------------------------------------
     # Slots
@@ -85,7 +86,8 @@ class UrlInputViewModel(QObject):
     def on_resolve_playlists(self) -> None:
         """Async-resolve all playlist / channel entries."""
         playlist_entries = [
-            p for p in self._parsed
+            p
+            for p in self._parsed
             if p.input_type in (InputType.PLAYLIST, InputType.CHANNEL)
             and p.normalized_url is not None
         ]

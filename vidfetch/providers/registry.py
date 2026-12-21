@@ -1,11 +1,15 @@
 # vidfetch/providers/registry.py
 """Provider registry: resolves the correct provider for any URL."""
+
 from __future__ import annotations
 
 import logging
+from typing import TYPE_CHECKING
 
 from vidfetch.core.exceptions import ProviderError
-from vidfetch.core.interfaces import AbstractProvider
+
+if TYPE_CHECKING:
+    from vidfetch.core.interfaces import AbstractProvider
 
 logger = logging.getLogger(__name__)
 

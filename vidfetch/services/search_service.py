@@ -1,14 +1,17 @@
 # vidfetch/services/search_service.py
 """Search service with LRU in-memory cache and TTL expiry."""
+
 from __future__ import annotations
 
 import logging
 import time
-from typing import Optional
+from typing import TYPE_CHECKING
 
-from vidfetch.core.entities import VideoMetadata
 from vidfetch.core.exceptions import ProviderError
-from vidfetch.providers.registry import ProviderRegistry
+
+if TYPE_CHECKING:
+    from vidfetch.core.entities import VideoMetadata
+    from vidfetch.providers.registry import ProviderRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -43,13 +46,13 @@ class SearchService:
         self._registry = registry
         self._youtube_provider_id = youtube_provider_id
         # Ordered dict used as LRU store: key -> _CacheEntry
-        self._cache: dict[tuple[str, int, Optional[str]], _CacheEntry] = {}
+        self._cache: dict[tuple[str, int, str | None], _CacheEntry] = {}
 
     async def search(
         self,
         query: str,
         max_results: int = 10,
-        language: Optional[str] = None,
+        language: str | None = None,
     ) -> list[VideoMetadata]:
         """Search for videos, with LRU + TTL caching.
 
@@ -100,9 +103,7 @@ class SearchService:
     # Cache internals
     # ------------------------------------------------------------------
 
-    def _get_cached(
-        self, key: tuple[str, int, Optional[str]]
-    ) -> Optional[list[VideoMetadata]]:
+    def _get_cached(self, key: tuple[str, int, str | None]) -> list[VideoMetadata] | None:
         entry = self._cache.get(key)
         if entry is None:
             return None
@@ -116,7 +117,7 @@ class SearchService:
 
     def _put_cached(
         self,
-        key: tuple[str, int, Optional[str]],
+        key: tuple[str, int, str | None],
         value: list[VideoMetadata],
     ) -> None:
         if len(self._cache) >= _CACHE_SIZE:

@@ -6,6 +6,7 @@ Usage (headless):
 
 Launches the GUI when called without --cli.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -24,7 +25,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--cli", action="store_true", help="Run in headless CLI mode")
     parser.add_argument("--audio", action="store_true", help="Download audio only")
     parser.add_argument(
-        "--subs", metavar="LANGS",
+        "--subs",
+        metavar="LANGS",
         help="Comma-separated subtitle language codes (e.g. fr,en)",
     )
     parser.add_argument(
@@ -34,7 +36,8 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Video quality preset",
     )
     parser.add_argument(
-        "--output", metavar="DIR",
+        "--output",
+        metavar="DIR",
         help="Output directory (defaults to ~/Downloads/VidFetch)",
     )
     return parser
@@ -44,6 +47,7 @@ def _db_path(settings: object) -> Path:
     """Return the SQLite DB path derived from the config directory."""
     import os
     import sys as _sys
+
     if _sys.platform == "win32":
         base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
     else:
@@ -121,8 +125,7 @@ async def _cli_download(args: argparse.Namespace) -> int:
     if args.subs:
         langs = [ln.strip() for ln in args.subs.split(",") if ln.strip()]
         chosen_subs = tuple(
-            t for t in metadata.subtitles
-            if t.language_code in langs and not t.is_auto_generated
+            t for t in metadata.subtitles if t.language_code in langs and not t.is_auto_generated
         )
 
     job = DownloadJob(
@@ -138,11 +141,11 @@ async def _cli_download(args: argparse.Namespace) -> int:
         subtitle_fetcher=SubtitleFetcher(),
         subtitle_embedder=SubtitleEmbedder(settings.ffmpeg_binary_path),
         post_processor=PostProcessor(settings.ffmpeg_binary_path),
-        history_repository=history,   # <-- branché ici
+        history_repository=history,  # <-- branché ici
     )
 
     def on_progress(j: DownloadJob) -> None:
-        speed = f"{j.speed_bps/1024/1024:.1f} MiB/s" if j.speed_bps else "?"
+        speed = f"{j.speed_bps / 1024 / 1024:.1f} MiB/s" if j.speed_bps else "?"
         eta = f"{j.eta_seconds}s" if j.eta_seconds else "?"
         print(f"\r  {j.progress_pct:.1f}% | {speed} | ETA {eta}", end="", flush=True)
 
@@ -176,7 +179,8 @@ def main() -> None:
         sys.exit(asyncio.run(_cli_download(args)))
 
     try:
-        from vidfetch.ui.app import run_app  # type: ignore[import]
+        from vidfetch.ui.app import run_app
+
         run_app()
     except ImportError:
         print(

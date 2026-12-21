@@ -1,5 +1,6 @@
 # vidfetch/ui/viewmodels/queue_viewmodel.py
 """ViewModel for the download queue view."""
+
 from __future__ import annotations
 
 import asyncio
@@ -27,7 +28,7 @@ class QueueViewModel(QObject):
     active_count_changed = Signal(int)
     total_speed_changed = Signal(float)
 
-    def __init__(self, queue: "DownloadQueue", download_service: "DownloadService") -> None:
+    def __init__(self, queue: DownloadQueue, download_service: DownloadService) -> None:
         super().__init__()
         self._queue = queue
         self._service = download_service
@@ -83,8 +84,8 @@ class QueueViewModel(QObject):
             if job.status in (DownloadStatus.DONE, DownloadStatus.FAILED, DownloadStatus.CANCELLED):
                 try:
                     self._queue.cancel(job.job_id)
-                except Exception:  # noqa: BLE001
-                    pass
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning("cancel of finished job %s failed: %s", job.job_id, exc)
 
     @Slot(str, int)
     def on_reorder(self, job_id: str, new_position: int) -> None:
@@ -119,8 +120,11 @@ class QueueViewModel(QObject):
         all_jobs = self.get_all_jobs()
         active = sum(1 for j in all_jobs if j.status == DownloadStatus.RUNNING)
         self.active_count_changed.emit(active)
-        speeds = [j.speed_bps for j in all_jobs
-                  if j.speed_bps is not None and j.status == DownloadStatus.RUNNING]
+        speeds = [
+            j.speed_bps
+            for j in all_jobs
+            if j.speed_bps is not None and j.status == DownloadStatus.RUNNING
+        ]
         self.total_speed_changed.emit(sum(speeds))
 
     # ------------------------------------------------------------------

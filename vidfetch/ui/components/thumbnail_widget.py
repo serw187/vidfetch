@@ -1,5 +1,6 @@
 # vidfetch/ui/components/thumbnail_widget.py
 """ThumbnailWidget: async image loading with memory + disk LRU cache."""
+
 from __future__ import annotations
 
 import hashlib
@@ -84,7 +85,7 @@ class ThumbnailWidget(QLabel):
         px = QPixmap()
         if px.loadFromData(data):
             self._cache_memory(key, px)
-            self._save_disk(key, data)
+            self._save_disk(key, bytes(data.data()))
             self.setPixmap(px)
 
     # ------------------------------------------------------------------
@@ -112,9 +113,9 @@ class ThumbnailWidget(QLabel):
     def _disk_path(self, key: str) -> Path | None:
         if ThumbnailWidget._cache_dir is None:
             try:
-                from vidfetch.config.settings import Settings
+                from vidfetch.config.settings import config_dir
 
-                ThumbnailWidget._cache_dir = Settings.load().config_dir / "thumb_cache"
+                ThumbnailWidget._cache_dir = config_dir() / "thumb_cache"
                 ThumbnailWidget._cache_dir.mkdir(parents=True, exist_ok=True)
             except Exception as exc:  # noqa: BLE001
                 logger.debug("Could not resolve thumbnail cache dir: %s", exc)

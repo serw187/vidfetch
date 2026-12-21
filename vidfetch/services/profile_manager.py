@@ -1,15 +1,18 @@
 # vidfetch/services/profile_manager.py
 """Manages user download profiles persisted as TOML."""
+
 from __future__ import annotations
 
 import logging
-from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING
 
 import tomli_w
 
 from vidfetch.core.entities import DownloadProfile, VideoQuality
 from vidfetch.core.exceptions import StorageError
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 try:
     import tomllib  # Python 3.11+
@@ -71,7 +74,7 @@ class ProfileManager:
         """
         return list(self._profiles.values())
 
-    def get(self, name: str) -> Optional[DownloadProfile]:
+    def get(self, name: str) -> DownloadProfile | None:
         """Return the profile named *name*, or ``None`` if not found.
 
         Args:
@@ -180,9 +183,7 @@ class ProfileManager:
                     audio_format=data.get("audio_format") or None,
                     embed_subtitles=bool(data.get("embed_subtitles", False)),
                     subtitle_languages=tuple(data.get("subtitle_languages", [])),
-                    output_template=data.get(
-                        "output_template", "%(uploader)s/%(title)s.%(ext)s"
-                    ),
+                    output_template=data.get("output_template", "%(uploader)s/%(title)s.%(ext)s"),
                 )
             except Exception as exc:  # noqa: BLE001
                 logger.warning("Could not load profile '%s': %s", name, exc)

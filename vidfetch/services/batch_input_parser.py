@@ -5,17 +5,20 @@ Each line is classified as one of: SINGLE_VIDEO, PLAYLIST, CHANNEL,
 SEARCH_QUERY, or UNKNOWN.  Duplicate URLs are removed; all URLs are
 validated via URLValidator before being returned.
 """
+
 from __future__ import annotations
 
 import logging
 import re
 from dataclasses import dataclass
 from enum import Enum
-from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING
 
 from vidfetch.core.exceptions import SecurityError
 from vidfetch.security.url_validator import URLValidator
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
@@ -52,9 +55,9 @@ class ParsedInput:
     """
 
     raw: str
-    normalized_url: Optional[str]
+    normalized_url: str | None
     input_type: InputType
-    provider_id: Optional[str]
+    provider_id: str | None
 
 
 class BatchInputParser:
@@ -64,7 +67,7 @@ class BatchInputParser:
         validator: :class:`~vidfetch.security.url_validator.URLValidator` instance.
     """
 
-    def __init__(self, validator: Optional[URLValidator] = None) -> None:
+    def __init__(self, validator: URLValidator | None = None) -> None:
         self._validator = validator or URLValidator()
 
     def parse_text(self, text: str) -> list[ParsedInput]:
@@ -162,7 +165,7 @@ class BatchInputParser:
             provider_id=provider_id,
         )
 
-    def _detect_type(self, url: str) -> tuple[InputType, Optional[str]]:
+    def _detect_type(self, url: str) -> tuple[InputType, str | None]:
         """Detect the semantic type and provider of a validated URL.
 
         Args:

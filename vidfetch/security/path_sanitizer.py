@@ -7,6 +7,7 @@ Rules enforced:
 - Filename must not be a Windows reserved device name.
 - Filename length must not exceed 255 characters.
 """
+
 from __future__ import annotations
 
 import logging
@@ -21,11 +22,32 @@ logger = logging.getLogger(__name__)
 _WIN_FORBIDDEN = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 
 # Windows reserved device names (case-insensitive).
-_WIN_RESERVED = frozenset({
-    "CON", "PRN", "AUX", "NUL",
-    "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
-    "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
-})
+_WIN_RESERVED = frozenset(
+    {
+        "CON",
+        "PRN",
+        "AUX",
+        "NUL",
+        "COM1",
+        "COM2",
+        "COM3",
+        "COM4",
+        "COM5",
+        "COM6",
+        "COM7",
+        "COM8",
+        "COM9",
+        "LPT1",
+        "LPT2",
+        "LPT3",
+        "LPT4",
+        "LPT5",
+        "LPT6",
+        "LPT7",
+        "LPT8",
+        "LPT9",
+    }
+)
 
 _MAX_FILENAME_LEN = 255
 
@@ -110,9 +132,7 @@ class PathSanitizer:
         # Reject Windows reserved names (without extension)
         stem_upper = name.upper().split(".")[0]
         if stem_upper in _WIN_RESERVED:
-            raise SecurityError(
-                f"Filename '{name}' is a reserved Windows device name."
-            )
+            raise SecurityError(f"Filename '{name}' is a reserved Windows device name.")
 
         logger.debug("Filename sanitised: %s", name)
         return name

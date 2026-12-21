@@ -1,5 +1,6 @@
 # vidfetch/ui/viewmodels/settings_viewmodel.py
 """ViewModel for the settings view."""
+
 from __future__ import annotations
 
 import asyncio
@@ -7,7 +8,7 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QObject, Signal, Slot
+from PySide6.QtCore import QObject, Signal, SignalInstance, Slot
 
 from vidfetch.core.entities import DownloadProfile
 from vidfetch.core.exceptions import StorageError, VidfetchError
@@ -34,12 +35,12 @@ class SettingsViewModel(QObject):
     ytdlp_version_checked = Signal(str)
     ffmpeg_version_checked = Signal(str)
     error = Signal(str)
-    profiles_changed = Signal(list)   # list[DownloadProfile]
+    profiles_changed = Signal(list)  # list[DownloadProfile]
 
     def __init__(
         self,
-        settings: "Settings",
-        profile_manager: "ProfileManager",
+        settings: Settings,
+        profile_manager: ProfileManager,
     ) -> None:
         """Initialise the ViewModel.
 
@@ -56,7 +57,7 @@ class SettingsViewModel(QObject):
     # ------------------------------------------------------------------
 
     @Slot(object)
-    def on_save(self, new_settings: "Settings") -> None:
+    def on_save(self, new_settings: Settings) -> None:
         """Persist updated settings.
 
         Args:
@@ -73,12 +74,16 @@ class SettingsViewModel(QObject):
     @Slot()
     def on_check_ytdlp(self) -> None:
         """Check yt-dlp version asynchronously."""
-        asyncio.ensure_future(self._check_binary("yt-dlp", self.ytdlp_version_checked))
+        asyncio.ensure_future(
+            self._check_binary(self._settings.ytdlp_binary_path, self.ytdlp_version_checked)
+        )
 
     @Slot()
     def on_check_ffmpeg(self) -> None:
         """Check FFmpeg version asynchronously."""
-        asyncio.ensure_future(self._check_binary("ffmpeg", self.ffmpeg_version_checked))
+        asyncio.ensure_future(
+            self._check_binary(self._settings.ffmpeg_binary_path, self.ffmpeg_version_checked)
+        )
 
     @Slot(str)
     def on_import_cookies(self, path_str: str) -> None:
@@ -156,7 +161,7 @@ class SettingsViewModel(QObject):
         """
         return self._pm.get_active()
 
-    def get_settings(self) -> "Settings":
+    def get_settings(self) -> Settings:
         """Return the current settings snapshot.
 
         Returns:
@@ -168,7 +173,7 @@ class SettingsViewModel(QObject):
     # Async internals
     # ------------------------------------------------------------------
 
-    async def _check_binary(self, name: str, signal: Signal) -> None:  # type: ignore[type-arg]
+    async def _check_binary(self, name: str, signal: SignalInstance) -> None:
         """Run ``<name> --version`` and emit the version string.
 
         Args:
@@ -179,7 +184,8 @@ class SettingsViewModel(QObject):
 
         try:
             proc = await asyncio.create_subprocess_exec(
-                name, "--version",
+                name,
+                "--version",
                 stdout=asp.PIPE,
                 stderr=asp.PIPE,
             )
@@ -202,7 +208,10 @@ class SettingsViewModel(QObject):
             from vidfetch.storage.cookie_manager import CookieManager
 
             mgr = CookieManager()
-            await mgr.import_file(path)
+            if path.suffix.lower() == ".json":
+                mgr.import_json(path)
+            else:
+                mgr.import_netscape(path)
             logger.info("Cookies imported from %s", path)
         except VidfetchError as exc:
             logger.error("Cookie import failed: %s", exc)

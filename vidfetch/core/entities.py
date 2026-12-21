@@ -1,14 +1,16 @@
 # vidfetch/core/entities.py
 """Immutable domain entities — zero external dependencies."""
+
 from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING
 
+if TYPE_CHECKING:
+    from pathlib import Path
 
 # ---------------------------------------------------------------------------
 # Enumerations
@@ -37,12 +39,12 @@ class SubtitleFormat(str, Enum):
 class VideoQuality(str, Enum):
     """Named quality presets for video downloads."""
 
-    MOBILE = "mobile"        # ≤ 480p
-    STANDARD = "standard"    # 720p
-    HQ = "hq"                # 1080p
-    BEST = "best"            # highest available
-    AUDIO_ONLY = "audio"     # no video track
-    CUSTOM = "custom"        # caller-specified format_id
+    MOBILE = "mobile"  # ≤ 480p
+    STANDARD = "standard"  # 720p
+    HQ = "hq"  # 1080p
+    BEST = "best"  # highest available
+    AUDIO_ONLY = "audio"  # no video track
+    CUSTOM = "custom"  # caller-specified format_id
 
 
 # ---------------------------------------------------------------------------
@@ -66,7 +68,7 @@ class VideoFormat:
     format_id: str
     ext: str
     resolution: str
-    filesize_approx: Optional[int]
+    filesize_approx: int | None
     vcodec: str
     acodec: str
 
@@ -110,17 +112,17 @@ class VideoMetadata:
 
     url: str
     title: str
-    description: Optional[str]
-    duration_seconds: Optional[int]
-    thumbnail_url: Optional[str]
-    uploader: Optional[str]
-    upload_date: Optional[str]
-    view_count: Optional[int]
+    description: str | None
+    duration_seconds: int | None
+    thumbnail_url: str | None
+    uploader: str | None
+    upload_date: str | None
+    view_count: int | None
     formats: tuple[VideoFormat, ...]
     subtitles: tuple[SubtitleTrack, ...]
     provider_id: str
     is_playlist: bool = False
-    playlist_count: Optional[int] = None
+    playlist_count: int | None = None
 
 
 @dataclass(frozen=True)
@@ -138,7 +140,7 @@ class DownloadProfile:
 
     name: str
     video_quality: VideoQuality
-    audio_format: Optional[str] = None
+    audio_format: str | None = None
     embed_subtitles: bool = False
     subtitle_languages: tuple[str, ...] = ()
     output_template: str = "%(uploader)s/%(title)s.%(ext)s"
@@ -173,8 +175,8 @@ class DownloadJob:
     chosen_subtitles: tuple[SubtitleTrack, ...] = field(default_factory=tuple)
     status: DownloadStatus = DownloadStatus.PENDING
     progress_pct: float = 0.0
-    speed_bps: Optional[float] = None
-    eta_seconds: Optional[int] = None
-    error_message: Optional[str] = None
+    speed_bps: float | None = None
+    eta_seconds: int | None = None
+    error_message: str | None = None
     job_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     created_at: datetime = field(default_factory=datetime.utcnow)

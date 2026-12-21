@@ -4,15 +4,14 @@
 Fetches subtitle content as raw bytes via aiohttp, falling back gracefully
 when a language or auto-sub track is unavailable.
 """
+
 from __future__ import annotations
 
 import logging
-from typing import Optional
 
 import aiohttp
 
 from vidfetch.core.entities import SubtitleFormat, SubtitleTrack, VideoMetadata
-from vidfetch.core.exceptions import SubtitleError
 
 logger = logging.getLogger(__name__)
 
@@ -66,9 +65,9 @@ class SubtitleFetcher:
             manual = available.get((lang, False))
             auto = available.get((lang, True))
             # Prefer manual over auto
-            track = manual or (auto if include_auto else None)
-            if track:
-                targets.append(track)
+            chosen = manual or (auto if include_auto else None)
+            if chosen:
+                targets.append(chosen)
             else:
                 logger.warning("Subtitle language '%s' not available for %s", lang, metadata.url)
 
@@ -89,7 +88,7 @@ class SubtitleFetcher:
         session: aiohttp.ClientSession,
         metadata: VideoMetadata,
         track: SubtitleTrack,
-    ) -> Optional[bytes]:
+    ) -> bytes | None:
         """Fetch one subtitle track from the provider URL embedded in metadata.
 
         yt-dlp encodes subtitle download URLs inside the VideoMetadata.subtitles

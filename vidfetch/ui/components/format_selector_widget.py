@@ -1,9 +1,9 @@
 # vidfetch/ui/components/format_selector_widget.py
 """FormatSelectorWidget: profile dropdown + optional custom format controls."""
+
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
@@ -15,9 +15,6 @@ from PySide6.QtWidgets import (
 
 from vidfetch.core.entities import DownloadProfile, VideoQuality
 from vidfetch.ui.i18n import tr
-
-if TYPE_CHECKING:
-    pass
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +34,7 @@ class FormatSelectorWidget(QWidget):
         profile_changed: Emitted with the selected :class:`DownloadProfile`.
     """
 
-    profile_changed = Signal(object)   # DownloadProfile
+    profile_changed = Signal(object)  # DownloadProfile
 
     def __init__(self, profiles: list[DownloadProfile] | None = None) -> None:
         """Initialise the widget.
@@ -81,7 +78,8 @@ class FormatSelectorWidget(QWidget):
         Returns:
             Selected :class:`~vidfetch.core.entities.DownloadProfile` or ``None``.
         """
-        return self._profile_combo.currentData()
+        data = self._profile_combo.currentData()
+        return data if isinstance(data, DownloadProfile) else None
 
     def _refresh_combo(self) -> None:
         self._profile_combo.blockSignals(True)

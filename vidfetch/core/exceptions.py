@@ -1,5 +1,6 @@
 # vidfetch/core/exceptions.py
 """Custom exception hierarchy for VidFetch — zero external dependencies."""
+
 from __future__ import annotations
 
 

@@ -1,9 +1,9 @@
 # tests/unit/test_download_queue.py
 """Tests for DownloadQueue — enqueue, pause, cancel, retry, thread-safety."""
+
 from __future__ import annotations
 
 import threading
-import time
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -12,28 +12,45 @@ import pytest
 from vidfetch.core.entities import DownloadJob, DownloadStatus, VideoFormat, VideoMetadata
 from vidfetch.queue.download_queue import DownloadQueue, Priority
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 def _make_metadata(url: str = "https://youtube.com/watch?v=test") -> VideoMetadata:
     fmt = VideoFormat(
-        format_id="22", ext="mp4", resolution="720p",
-        filesize_approx=None, vcodec="avc1", acodec="mp4a",
+        format_id="22",
+        ext="mp4",
+        resolution="720p",
+        filesize_approx=None,
+        vcodec="avc1",
+        acodec="mp4a",
     )
     return VideoMetadata(
-        url=url, title="Test Video", description=None,
-        duration_seconds=120, thumbnail_url=None, uploader="Tester",
-        upload_date="20240101", view_count=100,
-        formats=(fmt,), subtitles=(), provider_id="youtube",
+        url=url,
+        title="Test Video",
+        description=None,
+        duration_seconds=120,
+        thumbnail_url=None,
+        uploader="Tester",
+        upload_date="20240101",
+        view_count=100,
+        formats=(fmt,),
+        subtitles=(),
+        provider_id="youtube",
     )
 
 
-def _make_job(url: str = "https://youtube.com/watch?v=test", tmp_path: Path | None = None) -> DownloadJob:
+def _make_job(
+    url: str = "https://youtube.com/watch?v=test", tmp_path: Path | None = None
+) -> DownloadJob:
     fmt = VideoFormat(
-        format_id="22", ext="mp4", resolution="720p",
-        filesize_approx=None, vcodec="avc1", acodec="mp4a",
+        format_id="22",
+        ext="mp4",
+        resolution="720p",
+        filesize_approx=None,
+        vcodec="avc1",
+        acodec="mp4a",
     )
     return DownloadJob(
         metadata=_make_metadata(url),
@@ -55,6 +72,7 @@ def job(tmp_path: Path) -> DownloadJob:
 # ---------------------------------------------------------------------------
 # enqueue
 # ---------------------------------------------------------------------------
+
 
 class TestEnqueue:
     def test_enqueue_sets_pending(self, queue: DownloadQueue, job: DownloadJob) -> None:
@@ -79,6 +97,7 @@ class TestEnqueue:
 # ---------------------------------------------------------------------------
 # pause / resume
 # ---------------------------------------------------------------------------
+
 
 class TestPauseResume:
     def test_pause_pending_job(self, queue: DownloadQueue, job: DownloadJob) -> None:
@@ -118,6 +137,7 @@ class TestPauseResume:
 # cancel
 # ---------------------------------------------------------------------------
 
+
 class TestCancel:
     def test_cancel_pending_job(self, queue: DownloadQueue, job: DownloadJob) -> None:
         queue.enqueue(job)
@@ -145,6 +165,7 @@ class TestCancel:
 # retry / mark_failed
 # ---------------------------------------------------------------------------
 
+
 class TestRetry:
     def test_first_failure_schedules_retry(self, queue: DownloadQueue, job: DownloadJob) -> None:
         queue.enqueue(job)
@@ -169,6 +190,7 @@ class TestRetry:
 # ---------------------------------------------------------------------------
 # next_ready / priority
 # ---------------------------------------------------------------------------
+
 
 class TestNextReady:
     def test_next_ready_returns_pending_job(self, queue: DownloadQueue, job: DownloadJob) -> None:
@@ -196,6 +218,7 @@ class TestNextReady:
 # ---------------------------------------------------------------------------
 # Observer pattern
 # ---------------------------------------------------------------------------
+
 
 class TestObserver:
     def test_observer_called_on_enqueue(self, queue: DownloadQueue, job: DownloadJob) -> None:
@@ -232,6 +255,7 @@ class TestObserver:
 # ---------------------------------------------------------------------------
 # Thread safety
 # ---------------------------------------------------------------------------
+
 
 class TestThreadSafety:
     def test_concurrent_enqueue(self, queue: DownloadQueue, tmp_path: Path) -> None:

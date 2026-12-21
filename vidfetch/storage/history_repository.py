@@ -4,6 +4,7 @@
 aiosqlite.connect() returns an async context manager — it must be used with
 ``async with aiosqlite.connect(...) as conn``, never awaited directly.
 """
+
 from __future__ import annotations
 
 import csv
@@ -11,7 +12,7 @@ import logging
 from contextlib import asynccontextmanager
 from datetime import date, datetime
 from pathlib import Path
-from typing import AsyncIterator, Optional
+from typing import TYPE_CHECKING
 
 import aiosqlite
 
@@ -22,6 +23,9 @@ from vidfetch.core.entities import (
     VideoMetadata,
 )
 from vidfetch.core.exceptions import StorageError
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
 
 logger = logging.getLogger(__name__)
 
@@ -81,9 +85,7 @@ class HistoryRepository:
         try:
             async with self._conn() as conn:
                 await conn.executescript(_DDL)
-                async with conn.execute(
-                    "SELECT version FROM schema_version"
-                ) as cur:
+                async with conn.execute("SELECT version FROM schema_version") as cur:
                     row = await cur.fetchone()
                 current_version = row["version"] if row else 0
                 if current_version < _SCHEMA_VERSION:
@@ -126,22 +128,24 @@ class HistoryRepository:
     async def exists(self, url: str) -> bool:
         """Return True if a DONE record exists for *url*."""
         try:
-            async with self._conn() as conn:
-                async with conn.execute(
+            async with (
+                self._conn() as conn,
+                conn.execute(
                     "SELECT 1 FROM download_history WHERE url=? AND status=?",
                     (url, DownloadStatus.DONE.value),
-                ) as cur:
-                    return await cur.fetchone() is not None
+                ) as cur,
+            ):
+                return await cur.fetchone() is not None
         except aiosqlite.Error as exc:
             raise StorageError(f"exists() failed: {exc}") from exc
 
     async def search(
         self,
-        query: Optional[str] = None,
-        provider: Optional[str] = None,
-        status: Optional[DownloadStatus] = None,
-        date_from: Optional[date] = None,
-        date_to: Optional[date] = None,
+        query: str | None = None,
+        provider: str | None = None,
+        status: DownloadStatus | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
     ) -> list[DownloadJob]:
         """Query the history with optional filters."""
         conditions: list[str] = []
@@ -164,12 +168,12 @@ class HistoryRepository:
             params.append(f"{date_to.isoformat()}T23:59:59")
 
         where = f"WHERE {' AND '.join(conditions)}" if conditions else ""
-        sql = f"SELECT * FROM download_history {where} ORDER BY created_at DESC"
+        # Conditions are fixed literals above; every value is a bound parameter.
+        sql = f"SELECT * FROM download_history {where} ORDER BY created_at DESC"  # noqa: S608
 
         try:
-            async with self._conn() as conn:
-                async with conn.execute(sql, params) as cur:
-                    rows = await cur.fetchall()
+            async with self._conn() as conn, conn.execute(sql, params) as cur:
+                rows = await cur.fetchall()
             return [self._row_to_job(r) for r in rows]
         except aiosqlite.Error as exc:
             raise StorageError(f"Search failed: {exc}") from exc
@@ -178,9 +182,7 @@ class HistoryRepository:
         """Delete a job record by ID."""
         try:
             async with self._conn() as conn:
-                await conn.execute(
-                    "DELETE FROM download_history WHERE job_id=?", (job_id,)
-                )
+                await conn.execute("DELETE FROM download_history WHERE job_id=?", (job_id,))
                 await conn.commit()
         except aiosqlite.Error as exc:
             raise StorageError(f"delete() failed: {exc}") from exc
@@ -192,35 +194,66 @@ class HistoryRepository:
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("w", newline="", encoding="utf-8") as fh:
                 writer = csv.writer(fh)
-                writer.writerow([
-                    "job_id", "url", "title", "provider_id",
-                    "format_id", "format_ext", "status",
-                    "progress_pct", "error_message", "output_dir", "created_at",
-                ])
+                writer.writerow(
+                    [
+                        "job_id",
+                        "url",
+                        "title",
+                        "provider_id",
+                        "format_id",
+                        "format_ext",
+                        "status",
+                        "progress_pct",
+                        "error_message",
+                        "output_dir",
+                        "created_at",
+                    ]
+                )
                 for job in rows:
-                    writer.writerow([
-                        job.job_id, job.metadata.url, job.metadata.title,
-                        job.metadata.provider_id, job.chosen_format.format_id,
-                        job.chosen_format.ext, job.status.value, job.progress_pct,
-                        job.error_message or "", str(job.output_dir),
-                        job.created_at.isoformat(),
-                    ])
+                    writer.writerow(
+                        [
+                            job.job_id,
+                            job.metadata.url,
+                            job.metadata.title,
+                            job.metadata.provider_id,
+                            job.chosen_format.format_id,
+                            job.chosen_format.ext,
+                            job.status.value,
+                            job.progress_pct,
+                            job.error_message or "",
+                            str(job.output_dir),
+                            job.created_at.isoformat(),
+                        ]
+                    )
         except OSError as exc:
             raise StorageError(f"CSV export failed: {exc}") from exc
 
     def _row_to_job(self, row: aiosqlite.Row) -> DownloadJob:
         fmt = VideoFormat(
-            format_id=row["format_id"], ext=row["format_ext"],
-            resolution="", filesize_approx=None, vcodec="", acodec="",
+            format_id=row["format_id"],
+            ext=row["format_ext"],
+            resolution="",
+            filesize_approx=None,
+            vcodec="",
+            acodec="",
         )
         meta = VideoMetadata(
-            url=row["url"], title=row["title"], description=None,
-            duration_seconds=None, thumbnail_url=None, uploader=None,
-            upload_date=None, view_count=None, formats=(fmt,),
-            subtitles=(), provider_id=row["provider_id"],
+            url=row["url"],
+            title=row["title"],
+            description=None,
+            duration_seconds=None,
+            thumbnail_url=None,
+            uploader=None,
+            upload_date=None,
+            view_count=None,
+            formats=(fmt,),
+            subtitles=(),
+            provider_id=row["provider_id"],
         )
         return DownloadJob(
-            job_id=row["job_id"], metadata=meta, chosen_format=fmt,
+            job_id=row["job_id"],
+            metadata=meta,
+            chosen_format=fmt,
             output_dir=Path(row["output_dir"]),
             status=DownloadStatus(row["status"]),
             progress_pct=row["progress_pct"],

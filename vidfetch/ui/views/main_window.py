@@ -1,5 +1,6 @@
 # vidfetch/ui/views/main_window.py
 """Main application window with sidebar navigation and status bar."""
+
 from __future__ import annotations
 
 import logging
@@ -55,10 +56,10 @@ class MainWindow(QMainWindow):
 
     def __init__(
         self,
-        search_vm: "SearchViewModel",
-        queue_vm: "QueueViewModel",
-        url_vm: "UrlInputViewModel",
-        settings_vm: "SettingsViewModel",
+        search_vm: SearchViewModel,
+        queue_vm: QueueViewModel,
+        url_vm: UrlInputViewModel,
+        settings_vm: SettingsViewModel,
     ) -> None:
         super().__init__()
         self._search_vm = search_vm
@@ -207,7 +208,7 @@ class MainWindow(QMainWindow):
     def _setup_shortcuts(self) -> None:
         for i, (_key, _name, shortcut) in enumerate(_NAV_ITEMS):
             sc = QShortcut(QKeySequence(shortcut), self)
-            sc.activated.connect(lambda idx=i: self._navigate(idx))  # type: ignore[misc]
+            sc.activated.connect(lambda idx=i: self._navigate(idx))
 
     # ------------------------------------------------------------------
     # Status bar
@@ -236,10 +237,11 @@ class MainWindow(QMainWindow):
     def _refresh_disk_space(self) -> None:
         try:
             from vidfetch.config.settings import Settings
+
             settings = Settings.load()
             output = Path(settings.output_dir)
             usage = shutil.disk_usage(output)
-            free_gb = usage.free / (1024 ** 3)
+            free_gb = usage.free / (1024**3)
             self._status_disk.setText(tr("status.disk_free", size=f"{free_gb:.1f} GB"))
         except Exception as exc:  # noqa: BLE001
             logger.debug("Disk space check failed: %s", exc)
@@ -269,11 +271,14 @@ class MainWindow(QMainWindow):
     def _on_job_updated(self, job: object) -> None:
         from vidfetch.core.entities import DownloadStatus
 
-        if hasattr(job, "status") and job.status == DownloadStatus.DONE:  # type: ignore[union-attr]
-            # Only badge when not on queue view
-            if self._stack.currentIndex() != 2:
-                self._queue_badge_count += 1
-                self._update_queue_badge()
+        # Only badge when not on queue view
+        if (
+            hasattr(job, "status")
+            and job.status == DownloadStatus.DONE
+            and self._stack.currentIndex() != 2
+        ):
+            self._queue_badge_count += 1
+            self._update_queue_badge()
 
     def _update_queue_badge(self) -> None:
         label = tr("nav.queue")

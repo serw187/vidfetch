@@ -1,12 +1,14 @@
 # vidfetch/core/interfaces.py
 """Abstract interfaces — only stdlib imports allowed."""
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Optional, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from vidfetch.core.entities import DownloadJob, VideoMetadata
 
 
@@ -32,7 +34,7 @@ class AbstractProvider(ABC):
         """
 
     @abstractmethod
-    async def fetch_metadata(self, url: str) -> "VideoMetadata":
+    async def fetch_metadata(self, url: str) -> VideoMetadata:
         """Fetch full metadata for a video, playlist, or channel URL.
 
         Args:
@@ -50,8 +52,8 @@ class AbstractProvider(ABC):
         self,
         query: str,
         max_results: int = 10,
-        language: Optional[str] = None,
-    ) -> "list[VideoMetadata]":
+        language: str | None = None,
+    ) -> list[VideoMetadata]:
         """Search for videos by text query.
 
         Args:
@@ -73,9 +75,9 @@ class AbstractDownloader(ABC):
     @abstractmethod
     async def download(
         self,
-        job: "DownloadJob",
-        on_progress: "Callable[[DownloadJob], None]",
-        on_error: "Callable[[DownloadJob, Exception], None]",
+        job: DownloadJob,
+        on_progress: Callable[[DownloadJob], None],
+        on_error: Callable[[DownloadJob, Exception], None],
     ) -> None:
         """Execute the download described by *job*.
 
@@ -114,7 +116,7 @@ class HistoryRepositoryProtocol(Protocol):
         """
         ...
 
-    async def add(self, job: "DownloadJob") -> None:
+    async def add(self, job: DownloadJob) -> None:
         """Persist *job* to storage.
 
         Args:

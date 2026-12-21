@@ -1,8 +1,10 @@
 # vidfetch/ui/views/settings_view.py
 """Settings view with tabs: General, Downloads, Subtitles, Tools, Cookies."""
+
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt, Slot
@@ -35,7 +37,7 @@ logger = logging.getLogger(__name__)
 class SettingsView(QWidget):
     """Settings view with tabbed interface."""
 
-    def __init__(self, view_model: "SettingsViewModel") -> None:
+    def __init__(self, view_model: SettingsViewModel) -> None:
         super().__init__()
         self._vm = view_model
         self._build_ui()
@@ -289,10 +291,12 @@ class SettingsView(QWidget):
 
     def _on_theme_changed(self) -> None:
         from PySide6.QtWidgets import QApplication
+
         from vidfetch.ui.theme import apply_theme
+
         mode = self._theme_combo.currentData()
         app = QApplication.instance()
-        if app is not None:
+        if isinstance(app, QApplication):
             apply_theme(app, mode=mode)
 
     def _on_browse_output(self) -> None:

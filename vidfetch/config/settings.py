@@ -5,12 +5,14 @@ Settings are stored under:
 - Linux:   $XDG_CONFIG_HOME/vidfetch/settings.toml
 - Windows: %APPDATA%/vidfetch/settings.toml
 """
+
 from __future__ import annotations
 
 import logging
 import os
+import shutil
 import sys
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import tomli_w
@@ -30,7 +32,21 @@ def _default_output_dir() -> Path:
 
 
 def _default_ytdlp_binary() -> str:
-    return "yt-dlp.exe" if sys.platform == "win32" else "yt-dlp"
+    """Locate the yt-dlp executable installed with the ``yt-dlp`` dependency.
+
+    The console script lives next to the running interpreter (``bin/`` or
+    ``Scripts/`` of the venv). Falls back to ``PATH``, then to the bare name.
+    """
+    name = "yt-dlp.exe" if sys.platform == "win32" else "yt-dlp"
+    beside_python = Path(sys.executable).parent / name
+    if beside_python.is_file():
+        return str(beside_python)
+    return shutil.which("yt-dlp") or name
+
+
+def config_dir() -> Path:
+    """Return the per-user configuration directory of VidFetch."""
+    return _config_dir()
 
 
 def _config_dir() -> Path:
@@ -71,7 +87,7 @@ class Settings:
     # ------------------------------------------------------------------
 
     @classmethod
-    def load(cls) -> "Settings":
+    def load(cls) -> Settings:
         """Load settings from TOML, falling back to defaults on first run.
 
         Returns:

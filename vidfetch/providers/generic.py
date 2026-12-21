@@ -1,15 +1,18 @@
 # vidfetch/providers/generic.py
 """Generic fallback provider for any URL yt-dlp can handle."""
+
 from __future__ import annotations
 
 import logging
-from typing import Optional
+from typing import TYPE_CHECKING
 
-from vidfetch.core.entities import VideoMetadata
 from vidfetch.core.exceptions import ProviderError
 from vidfetch.core.interfaces import AbstractProvider
-from vidfetch.downloader.ytdlp_wrapper import YtDlpWrapper
 from vidfetch.providers.youtube import _info_to_metadata  # reuse mapper
+
+if TYPE_CHECKING:
+    from vidfetch.core.entities import VideoMetadata
+    from vidfetch.downloader.ytdlp_wrapper import YtDlpWrapper
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +60,7 @@ class GenericProvider(AbstractProvider):
         self,
         query: str,  # noqa: ARG002
         max_results: int = 10,  # noqa: ARG002
-        language: Optional[str] = None,  # noqa: ARG002
+        language: str | None = None,  # noqa: ARG002
     ) -> list[VideoMetadata]:
         """Text search is not supported by the generic provider.
 

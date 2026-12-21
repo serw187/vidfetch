@@ -5,6 +5,7 @@ All interaction with the yt-dlp binary happens here via
 ``asyncio.create_subprocess_exec`` — never via ``import yt_dlp``,
 never with ``shell=True``.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -14,10 +15,14 @@ import re
 import tempfile
 from asyncio.subprocess import PIPE
 from pathlib import Path
-from typing import Callable, Optional
+from typing import TYPE_CHECKING
 
-from vidfetch.core.entities import DownloadJob, DownloadStatus
 from vidfetch.core.exceptions import DownloaderError
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from vidfetch.core.entities import DownloadJob
 
 logger = logging.getLogger(__name__)
 
@@ -30,8 +35,8 @@ _PROGRESS_RE = re.compile(
 _SPEED_UNITS: dict[str, float] = {
     "B": 1.0,
     "KiB": 1024.0,
-    "MiB": 1024.0 ** 2,
-    "GiB": 1024.0 ** 3,
+    "MiB": 1024.0**2,
+    "GiB": 1024.0**3,
     "KB": 1_000.0,
     "MB": 1_000_000.0,
     "GB": 1_000_000_000.0,
@@ -40,7 +45,7 @@ _SPEED_UNITS: dict[str, float] = {
 DEFAULT_TIMEOUT = 3600  # 1 hour
 
 
-def _parse_eta(eta_str: str) -> Optional[int]:
+def _parse_eta(eta_str: str) -> int | None:
     """Convert yt-dlp ETA string (``HH:MM:SS`` or ``MM:SS``) to seconds."""
     parts = eta_str.split(":")
     try:
@@ -55,7 +60,7 @@ def _parse_eta(eta_str: str) -> Optional[int]:
     return None
 
 
-def _parse_speed(speed: str, unit: str) -> Optional[float]:
+def _parse_speed(speed: str, unit: str) -> float | None:
     """Convert yt-dlp speed value + unit to bytes/second."""
     try:
         multiplier = _SPEED_UNITS.get(unit, 1.0)
@@ -103,12 +108,8 @@ class YtDlpWrapper:
 
         logger.debug("extract_info args: %s", args)
         try:
-            proc = await asyncio.create_subprocess_exec(
-                *args, stdout=PIPE, stderr=PIPE
-            )
-            stdout, stderr = await asyncio.wait_for(
-                proc.communicate(), timeout=self._timeout
-            )
+            proc = await asyncio.create_subprocess_exec(*args, stdout=PIPE, stderr=PIPE)
+            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=self._timeout)
         except TimeoutError as exc:
             raise DownloaderError(f"yt-dlp timed out after {self._timeout}s for {url}") from exc
         except OSError as exc:
@@ -135,7 +136,7 @@ class YtDlpWrapper:
         job: DownloadJob,
         on_progress: Callable[[DownloadJob], None],
         output_path: Path,
-        cookie_file: Optional[Path] = None,
+        cookie_file: Path | None = None,
     ) -> None:
         """Download the video described by *job* to *output_path*.
 
@@ -155,9 +156,11 @@ class YtDlpWrapper:
         """
         args = [
             str(self._binary),
-            "--format", job.chosen_format.format_id,
-            "--output", str(output_path),
-            "--newline",          # one progress line per update
+            "--format",
+            job.chosen_format.format_id,
+            "--output",
+            str(output_path),
+            "--newline",  # one progress line per update
             "--no-warnings",
         ]
         if cookie_file is not None:
@@ -167,9 +170,7 @@ class YtDlpWrapper:
 
         logger.debug("download args: %s", args)
         try:
-            proc = await asyncio.create_subprocess_exec(
-                *args, stdout=PIPE, stderr=PIPE
-            )
+            proc = await asyncio.create_subprocess_exec(*args, stdout=PIPE, stderr=PIPE)
         except OSError as exc:
             raise DownloaderError(f"Failed to launch yt-dlp: {exc}") from exc
 
