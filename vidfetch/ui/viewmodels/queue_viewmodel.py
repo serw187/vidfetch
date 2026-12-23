@@ -42,21 +42,21 @@ class QueueViewModel(QObject):
     def on_pause(self, job_id: str) -> None:
         try:
             self._queue.pause(job_id)
-        except VidfetchError as exc:
+        except (VidfetchError, KeyError) as exc:
             logger.warning("Pause failed for %s: %s", job_id, exc)
 
     @Slot(str)
     def on_resume(self, job_id: str) -> None:
         try:
             self._queue.resume(job_id)
-        except VidfetchError as exc:
+        except (VidfetchError, KeyError) as exc:
             logger.warning("Resume failed for %s: %s", job_id, exc)
 
     @Slot(str)
     def on_cancel(self, job_id: str) -> None:
         try:
             self._queue.cancel(job_id)
-        except VidfetchError as exc:
+        except (VidfetchError, KeyError) as exc:
             logger.warning("Cancel failed for %s: %s", job_id, exc)
 
     @Slot()

@@ -36,6 +36,9 @@ jobs:
           enable-cache: true
       - name: make présent
         run: command -v make || choco install make -y --no-progress
+      - name: Bibliothèques Qt (Linux)
+        if: runner.os == 'Linux' && matrix.target != 'lint'
+        run: sudo apt-get update -q && sudo apt-get install -y -q libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
       - name: Dépendances
         run: uv sync --all-extras --locked
       - name: make ${{ matrix.target }}
