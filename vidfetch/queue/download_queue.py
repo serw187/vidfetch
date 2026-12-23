@@ -56,7 +56,7 @@ class DownloadQueue:
     """
 
     def __init__(self) -> None:
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()  # réentrant : les observateurs relisent la file
         self._entries: dict[str, _QueueEntry] = {}  # job_id -> entry
         self._observers: list[ObserverCallback] = []
 
